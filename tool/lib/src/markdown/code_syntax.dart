@@ -59,7 +59,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
         // https://html.spec.whatwg.org/#element-restrictions
         // Some snippets deliberately start with a newline which needs to be
         // preserved, so output an extra (discarded) newline in that case.
-        if (childLines.first.isEmpty) buffer.writeln();
+        if (_format.isWeb && childLines.first.isEmpty) buffer.writeln();
       }
 
       for (var line in childLines) {
@@ -149,7 +149,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet snippet) {
   buffer.write('<div class="codehilite">');
 
   if (snippet.contextBefore.isNotEmpty) {
-    _writeContextHtml(buffer, snippet.contextBefore,
+    _writeContextHtml(format, buffer, snippet.contextBefore,
         cssClass: snippet.added.isNotEmpty ? "insert-before" : null);
   }
 
@@ -175,7 +175,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet snippet) {
   }
 
   if (snippet.contextAfter.isNotEmpty) {
-    _writeContextHtml(buffer, snippet.contextAfter,
+    _writeContextHtml(format, buffer, snippet.contextAfter,
         cssClass: snippet.added.isNotEmpty ? "insert-after" : null);
   }
 
@@ -251,7 +251,7 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   return buffer.toString();
 }
 
-void _writeContextHtml(StringBuffer buffer, List<String> lines,
+void _writeContextHtml(Format format, StringBuffer buffer, List<String> lines,
     {String cssClass}) {
   buffer.write("<pre");
   if (cssClass != null) buffer.write(' class="$cssClass"');
@@ -261,7 +261,7 @@ void _writeContextHtml(StringBuffer buffer, List<String> lines,
   // https://html.spec.whatwg.org/#element-restrictions
   // Some snippets deliberately start with a newline which needs to be
   // preserved, so output an extra (discarded) newline in that case.
-  if (lines.first.isEmpty) buffer.writeln();
+  if (format.isWeb && lines.first.isEmpty) buffer.writeln();
 
   for (var line in lines) {
     buffer.writeln(line.escapeHtml);

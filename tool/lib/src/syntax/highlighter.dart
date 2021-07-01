@@ -53,7 +53,7 @@ class Highlighter {
       // https://html.spec.whatwg.org/#element-restrictions
       // Some snippets deliberately start with a newline which needs to be
       // preserved, so output an extra (discarded) newline in that case.
-      if (lines.first.isEmpty) _buffer.writeln();
+      if (_format.isWeb && lines.first.isEmpty) _buffer.writeln();
     }
 
     for (var line in lines) {
