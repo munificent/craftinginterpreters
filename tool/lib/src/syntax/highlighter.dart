@@ -52,8 +52,8 @@ class Highlighter {
       // The HTML spec mandates that a leading newline after '<pre>' is ignored.
       // https://html.spec.whatwg.org/#element-restrictions
       // Some snippets deliberately start with a newline which needs to be
-      // preserved, so output an extra (discarded) newline before every block.
-      if (_format.isWeb) _buffer.writeln();
+      // preserved, so output an extra (discarded) newline in that case.
+      if (lines.first.isEmpty) _buffer.writeln();
     }
 
     for (var line in lines) {
