@@ -51,7 +51,16 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
     if (language == "text") {
       // Don't syntax highlight text.
       var buffer = StringBuffer();
-      if (!_format.isPrint) buffer.write("<pre>");
+      if (!_format.isPrint) {
+        buffer.write("<pre>");
+
+        // The HTML spec mandates that a leading newline after '<pre>' is
+        // ignored.
+        // https://html.spec.whatwg.org/#element-restrictions
+        // Some snippets deliberately start with a newline which needs to be
+        // preserved, so output an extra (discarded) newline in that case.
+        if (childLines.first.isEmpty) buffer.writeln();
+      }
 
       for (var line in childLines) {
         // Strip off any leading indentation.
@@ -247,6 +256,12 @@ void _writeContextHtml(StringBuffer buffer, List<String> lines,
   buffer.write("<pre");
   if (cssClass != null) buffer.write(' class="$cssClass"');
   buffer.write(">");
+
+  // The HTML spec mandates that a leading newline after '<pre>' is ignored.
+  // https://html.spec.whatwg.org/#element-restrictions
+  // Some snippets deliberately start with a newline which needs to be
+  // preserved, so output an extra (discarded) newline in that case.
+  if (lines.first.isEmpty) buffer.writeln();
 
   for (var line in lines) {
     buffer.writeln(line.escapeHtml);
