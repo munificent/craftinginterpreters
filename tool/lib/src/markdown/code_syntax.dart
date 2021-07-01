@@ -163,7 +163,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet snippet) {
     buffer.write(commaLine.substring(comma + 1));
   }
 
-  if (tag.showLocation) {
+  if (tag.showLocation && !format.isEBook) {
     var lines = location.join("<br>\n");
     buffer.writeln('<div class="source-file">$lines</div>');
   }

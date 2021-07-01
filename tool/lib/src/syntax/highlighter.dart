@@ -114,6 +114,11 @@ class Highlighter {
       if (tag != null) _buffer.write("<$tag>");
       writeText(text);
       if (tag != null) _buffer.write("</$tag>");
+    } else if (_format.isEBook) {
+      // iBooks doesn't seem to want to monospace font spans.
+      _buffer.write('<code class="$type">');
+      writeText(text);
+      _buffer.write('</code>');
     } else {
       _buffer.write('<span class="$type">');
       writeText(text);

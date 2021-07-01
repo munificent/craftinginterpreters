@@ -35,10 +35,17 @@ class BookHeaderSyntax extends BlockSyntax {
       }
     }
 
-    var link = Element("a", [
-      if (!header.isSpecial) Element("small", [Text(number)]),
-      UnparsedContent(header.name)
-    ]);
+    Element link;
+    if (_format.isEBook) {
+      var text = header.name;
+      if (!header.isSpecial) text = "$number $text";
+      link = Element("a", [UnparsedContent(text)]);
+    } else {
+      link = Element("a", [
+        if (!header.isSpecial) Element("small", [Text(number)]),
+        UnparsedContent(header.name)
+      ]);
+    }
     link.attributes["href"] = "#${header.anchor}";
     link.attributes["id"] = header.anchor;
 

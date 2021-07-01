@@ -11,6 +11,7 @@ enum Format {
 }
 
 extension FormatExtension on Format {
-  bool get isWeb => this != Format.print;
+  bool get isWeb => this == Format.web;
   bool get isPrint => this == Format.print;
+  bool get isEBook => this == Format.eBook;
 }
