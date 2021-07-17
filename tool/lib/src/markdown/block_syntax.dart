@@ -28,10 +28,11 @@ class BookHeaderSyntax extends BlockSyntax {
     }
 
     var number = "";
+    var dot = _format.isEBook ? "." : "&#8202;.&#8202;";
     if (!header.isSpecial) {
-      number = "${_page.numberString}&#8202;.&#8202;${header.headerIndex}";
+      number = "${_page.numberString}$dot${header.headerIndex}";
       if (header.subheaderIndex != null) {
-        number += "&#8202;.&#8202;${header.subheaderIndex}";
+        number += "$dot${header.subheaderIndex}";
       }
     }
 
