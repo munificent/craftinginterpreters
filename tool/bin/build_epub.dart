@@ -1,12 +1,8 @@
 import 'dart:io';
 
-import 'package:glob/glob.dart';
-import 'package:mime_type/mime_type.dart';
 import 'package:mustache_template/mustache.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
-import 'package:shelf/shelf.dart' as shelf;
-import 'package:shelf/shelf_io.dart' as io;
 
 import 'package:tool/src/book.dart';
 import 'package:tool/src/format.dart';
@@ -18,8 +14,6 @@ import 'package:tool/src/text.dart';
 
 final _repoRoot =
     p.normalize(p.join(p.dirname(p.fromUri(Platform.script)), "../../"));
-
-final _buildDir = p.join(_repoRoot, "build", "epub");
 
 final _imageFiles = Directory(p.join(_repoRoot, "site/image"))
     .listSync(recursive: true)
@@ -36,61 +30,83 @@ final _imageFiles = Directory(p.join(_repoRoot, "site/image"))
 final _asidePattern =
     RegExp(r'<aside name="[a-z0-9-]+"( class="[a-z0-9-]+")?>');
 
+/// Aside comment marker in highlighted code.
+final _asideHighlightedCommentPattern =
+    RegExp(r' ?<code class="c">// \[([-a-z0-9]+)\] *</code>');
+
+/// Aside comment marker in highlighted code with a comment too.
+final _asideHighlightedWithCommentPattern =
+    RegExp(r' ?<code class="c">// (.+) \[[-a-z0-9]+\] *</code>');
+
+/// Aside comment marker in context lines which are not syntax highlighted.
+final _asideCommentPattern = RegExp(r' +// \[[-a-z0-9]+\]');
+
+/// Aside comment marker in context lines which are not syntax highlighted with
+/// a comment too.
+final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
+
+enum EBookFormat { epub, kindle }
+
+extension on EBookFormat {
+  String get name => this == EBookFormat.epub ? "epub" : "kindle";
+
+  String get buildDir => p.join(_repoRoot, "build", name);
+
+  String get isbn =>
+      this == EBookFormat.epub ? "978-0-9905829-4-6" : "978-0-9905829-5-3";
+}
+
 /// Generate the XML used to import into InDesign.
 Future<void> main(List<String> arguments) async {
+  var format =
+      arguments.contains("kindle") ? EBookFormat.kindle : EBookFormat.epub;
+
   var book = Book();
 
   // Clean the build directory.
-  var buildDir = Directory(_buildDir);
+  var buildDir = Directory(format.buildDir);
   if (await buildDir.exists()) await buildDir.delete(recursive: true);
   await buildDir.create(recursive: true);
 
   // Generate the metadata stuff.
   print("Metadata");
-  await _writeFile("mimetype", "application/epub+zip");
-  await _copyFile("asset/ebook/container.xml", "META-INF/container.xml");
-  await _copyFile("asset/ebook/cover.html", "cover.html");
+  await _writeFile(format, "mimetype", "application/epub+zip");
+  await _copyFile(
+      format, "asset/ebook/container.xml", "META-INF/container.xml");
+  await _copyFile(format, "asset/ebook/cover.html", "cover.html");
 
-  // TODO: Use 978-0-9905829-5-3 for Kindle build.
-  await _renderTemplate("copyright.html", {"isbn": "978-0-9905829-4-6"});
+  await _renderTemplate(format, "copyright.html", {"isbn": format.isbn});
 
-  await _buildManifest(book);
-  await _buildToc(book);
-
-  // TODO: Finish CSS for ePub.
-  // TODO: See make_ebook in old repo for other stuff.
+  await _buildManifest(format, book);
+  await _buildToc(format, book);
 
   print("Pages");
   var mustache = Mustache(p.join(_repoRoot, "asset", "ebook"));
   for (var page in book.pages) {
     if (page.fileName == "index") continue;
-    await _buildPage(book, mustache, page);
+    await _buildPage(format, book, mustache, page);
   }
 
   print("Images");
-  await _copyImages();
+  await _copyImages(format);
 
-  _buildSass();
+  _buildCss(format);
 
   // Zip the directory to create the EPUB file.
   print("Zip");
-  var zipPath = p.join(_repoRoot, "build", "interpreters.epub");
+  var zipPath = p.join(_repoRoot, "build", "interpreters.${format.name}");
   var zipFile = File(zipPath);
   if (await zipFile.exists()) await zipFile.delete();
-  await _runZip(["-X0", zipPath, "mimetype"]);
-  var files = Directory(_buildDir)
+  await _runZip(format, ["-X0", zipPath, "mimetype"]);
+  var files = Directory(format.buildDir)
       .listSync(recursive: true)
       .whereType<File>()
       .where((entry) => !entry.path.endsWith("mimetype"))
-      .map((entry) => p.relative(entry.path, from: _buildDir));
-  await _runZip(["-X9", zipPath, ...files]);
-
-  if (arguments.contains("--serve")) {
-    await _runServer();
-  }
+      .map((entry) => p.relative(entry.path, from: format.buildDir));
+  await _runZip(format, ["-X9", zipPath, ...files]);
 }
 
-Future<void> _buildManifest(Book book) async {
+Future<void> _buildManifest(EBookFormat format, Book book) async {
   var pages = [
     {"page": "copyright"},
     for (var page in book.pages)
@@ -110,10 +126,11 @@ Future<void> _buildManifest(Book book) async {
     images.add({"id": id, "image": path});
   }
 
-  await _renderTemplate("content.opf", {"pages": pages, "images": images});
+  await _renderTemplate(
+      format, "content.opf", {"pages": pages, "images": images});
 }
 
-Future<void> _buildToc(Book book) async {
+Future<void> _buildToc(EBookFormat format, Book book) async {
   var playOrder = 1;
 
   Map<String, Object> makeEntry(String title) {
@@ -146,25 +163,11 @@ Future<void> _buildToc(Book book) async {
       if (page.fileName != "index") makePage(page),
     for (var part in book.parts) makePage(part)
   ];
-  await _renderTemplate("toc.ncx", {"pages": toc});
+  await _renderTemplate(format, "toc.ncx", {"pages": toc});
 }
 
-/// Aside comment marker in highlighted code.
-final _asideHighlightedCommentPattern =
-    RegExp(r' ?<code class="c">// \[([-a-z0-9]+)\] *</code>');
-
-/// Aside comment marker in highlighted code with a comment too.
-final _asideHighlightedWithCommentPattern =
-    RegExp(r' ?<code class="c">// (.+) \[[-a-z0-9]+\] *</code>');
-
-/// Aside comment marker in context lines which are not syntax highlighted.
-final _asideCommentPattern = RegExp(r' +// \[[-a-z0-9]+\]');
-
-/// Aside comment marker in context lines which are not syntax highlighted with
-/// a comment too.
-final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
-
-Future<void> _buildPage(Book book, Mustache mustache, Page page) async {
+Future<void> _buildPage(
+    EBookFormat format, Book book, Mustache mustache, Page page) async {
   var html = renderMarkdown(book, page, page.lines, Format.eBook);
 
   // EPUB files don't support aside tags so turn them into divs.
@@ -227,7 +230,7 @@ replace 1 line</div>
       _asideWithCommentPattern, (match) => '<code>// ${match[1]}</code>');
 
   // Write the output.
-  var htmlPath = p.join(_buildDir, "${page.fileName}.html");
+  var htmlPath = p.join(format.buildDir, "${page.fileName}.html");
   var output = mustache.render(book, page, html);
 
   await File(htmlPath).writeAsString(output);
@@ -241,20 +244,20 @@ replace 1 line</div>
   }
 }
 
-Future<void> _copyImages() async {
-  // TODO: Different cover image for Kindle and EPUB.
-  await _copyFile("asset/ebook/cover.png", "image/cover.png");
+Future<void> _copyImages(EBookFormat format) async {
+  await _copyFile(
+      format, "asset/ebook/cover-${format.name}.png", "image/cover.png");
 
   for (var image in _imageFiles) {
     var relative = p.relative(image.path, from: p.join(_repoRoot, "site"));
-    await _copyFile(image.path, relative);
+    await _copyFile(format, image.path, relative);
   }
 }
 
-Future<void> _runZip(List<String> arguments) async {
+Future<void> _runZip(EBookFormat format, List<String> arguments) async {
   var result = await Process.run("zip", arguments,
       // TODO: "mobi" when generating MOBI.
-      workingDirectory: _buildDir,
+      workingDirectory: format.buildDir,
       runInShell: true);
   if (result.exitCode != 0) {
     print("${term.red('x')} zip ${arguments.join(' ')} "
@@ -266,22 +269,24 @@ Future<void> _runZip(List<String> arguments) async {
   }
 }
 
-Future<void> _writeFile(String path, String contents) async {
-  await File(p.join(_buildDir, path)).writeAsString(contents);
+Future<void> _writeFile(
+    EBookFormat format, String path, String contents) async {
+  await File(p.join(format.buildDir, path)).writeAsString(contents);
   print("${term.green('-')} $path");
 }
 
-Future<void> _copyFile(String inputPath, String buildPath) async {
-  var outputPath = p.join(_buildDir, buildPath);
+Future<void> _copyFile(
+    EBookFormat format, String inputPath, String buildPath) async {
+  var outputPath = p.join(format.buildDir, buildPath);
   await Directory(p.dirname(outputPath)).create(recursive: true);
   await File(p.join(_repoRoot, inputPath)).copy(outputPath);
   print("${term.green('-')} $buildPath");
 }
 
 Future<void> _renderTemplate(
-    String templatePath, Map<String, Object> data) async {
+    EBookFormat format, String templatePath, Map<String, Object> data) async {
   var assetPath = p.join(_repoRoot, "asset/ebook", templatePath);
-  var outputPath = p.join(_buildDir, templatePath);
+  var outputPath = p.join(format.buildDir, templatePath);
 
   var template = Template(await File(assetPath).readAsString());
   var result = template.renderString(data);
@@ -289,77 +294,12 @@ Future<void> _renderTemplate(
   print("${term.green('-')} $templatePath");
 }
 
-Future<void> _runServer() async {
-  Future<shelf.Response> handleRequest(shelf.Request request) async {
-    var filePath = p.normalize(p.fromUri(request.url));
-    if (filePath == ".") filePath = "index.html";
-    var extension = p.extension(filePath).replaceAll(".", "");
+void _buildCss(EBookFormat format) {
+  var scssPath = "asset/ebook/style.scss";
+  var output =
+      sass.compile(scssPath, color: true, style: sass.OutputStyle.expanded);
 
-    // Refresh files that are being requested.
-    if (extension == "css") {
-      _buildSass(skipUpToDate: true);
-    }
-
-    try {
-      var contents = await File(p.join("build/epub", filePath)).readAsBytes();
-      return shelf.Response.ok(contents, headers: {
-        HttpHeaders.contentTypeHeader: mimeFromExtension(extension)
-      });
-    } on FileSystemException {
-      print(
-          "${term.red(request.method)} Not found: ${request.url} ($filePath)");
-      return shelf.Response.notFound("Could not find '$filePath'.");
-    }
-  }
-
-  var handler = const shelf.Pipeline().addHandler(handleRequest);
-
-  var server = await io.serve(handler, "localhost", 8000);
-  print("Serving at http://${server.address.host}:${server.port}");
-}
-
-// TODO: Simplify.
-/// Process each SASS file.
-void _buildSass({bool skipUpToDate = false}) {
-  var moduleModified = _mostRecentlyModified(["asset/sass/*.scss"]);
-
-  for (var source in Glob("asset/ebook/*.scss").listSync()) {
-    var scssPath = p.normalize(source.path);
-    var cssPath =
-        p.join("build/epub", p.basenameWithoutExtension(source.path) + ".css");
-
-    if (skipUpToDate && _isUpToDate(cssPath, scssPath, moduleModified)) {
-      continue;
-    }
-
-    var output =
-        sass.compile(scssPath, color: true, style: sass.OutputStyle.expanded);
-    File(cssPath).writeAsStringSync(output);
-    print("${term.green('-')} $cssPath");
-  }
-}
-
-/// Returns `true` if [outputPath] was generated after [inputPath] and more
-/// recently than [dependenciesModified].
-bool _isUpToDate(
-    String outputPath, String inputPath, DateTime dependenciesModified) {
-  var outputModified = File(outputPath).lastModifiedSync();
-  var inputModified = File(inputPath).lastModifiedSync();
-  return outputModified.isAfter(dependenciesModified) &&
-      outputModified.isAfter(inputModified);
-}
-
-/// The most recently modified time of all files that match [globs].
-DateTime _mostRecentlyModified(List<String> globs) {
-  DateTime latest;
-  for (var glob in globs) {
-    for (var entry in Glob(glob).listSync()) {
-      if (entry is File) {
-        var modified = entry.lastModifiedSync();
-        if (latest == null || modified.isAfter(latest)) latest = modified;
-      }
-    }
-  }
-
-  return latest;
+  var cssPath = "build/${format.name}/style.css";
+  File(cssPath).writeAsStringSync(output);
+  print("${term.green('-')} $cssPath");
 }
