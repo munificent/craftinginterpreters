@@ -95,7 +95,7 @@ class EBookBuilder {
 
     // Zip the directory to create the EPUB file.
     print("Zip");
-    var zipPath = p.join(_repoRoot, "build", "interpreters.${_format}");
+    var zipPath = p.join(_repoRoot, "build", "interpreters-$_format.epub");
     var zipFile = File(zipPath);
     if (await zipFile.exists()) await zipFile.delete();
     await _zip(["-X0", zipPath, "mimetype"]);
@@ -250,10 +250,19 @@ replace 1 line</div>
   }
 
   Future<void> _buildCss() async {
+    const scssPath = "asset/ebook/style.scss";
+    // The SCSS file is actually a template so we can make some tweaks specific
+    // to EPUB or Kindle.
+    var template = Template(await File(scssPath).readAsString());
+    var scss = template.renderString({
+      "is_epub": !_isKindle,
+      "is_kindle": _isKindle,
+    });
+
     await _write(
         "style.css",
-        sass.compile("asset/ebook/style.scss",
-            color: true, style: sass.OutputStyle.expanded));
+        sass.compileString(scss,
+            url: scssPath, color: true, style: sass.OutputStyle.expanded));
   }
 
   Future<void> _render(String templatePath, Map<String, Object> data) async {
