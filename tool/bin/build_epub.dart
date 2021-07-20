@@ -75,7 +75,9 @@ class EBookBuilder {
     print("Metadata");
     await _write("mimetype", "application/epub+zip");
     await _copy("asset/ebook/container.xml", "META-INF/container.xml");
-    await _copy("asset/ebook/cover.html", "cover.html");
+    if (!_isKindle) {
+      await _copy("asset/ebook/cover.html", "cover.html");
+    }
     await _render("copyright.html", {
       "isbn": _isKindle ? "978-0-9905829-5-3" : "978-0-9905829-4-6",
     });
@@ -114,10 +116,9 @@ class EBookBuilder {
         if (page.fileName != "index") {"page": page.fileName}
     ];
 
-    var images = <Map<String, Object>>[];
-
-    // TODO: Only include cover page for ePUB, not MOBI.
-    images.add({"id": "cover", "image": "image/cover.png"});
+    var images = [
+      {"id": "cover", "image": "image/cover.png"}
+    ];
 
     for (var image in _imageFiles) {
       var path = p.relative(image.path, from: p.join(_repoRoot, "site"));
@@ -127,7 +128,12 @@ class EBookBuilder {
       images.add({"id": id, "image": path});
     }
 
-    await _render("content.opf", {"pages": pages, "images": images});
+    await _render("content.opf", {
+      "pages": pages,
+      "images": images,
+      "is_kindle": _isKindle,
+      "is_epub": !_isKindle
+    });
   }
 
   Future<void> _buildToc() async {
@@ -157,8 +163,7 @@ class EBookBuilder {
     }
 
     var toc = <Map<String, Object>>[
-      // TODO: No cover for MOBI.
-      makeEntry("Cover"),
+      if (!_isKindle) makeEntry("Cover"),
       for (var page in _book.frontmatter)
         if (page.fileName != "index") makePage(page),
       for (var part in _book.parts) makePage(part)
@@ -207,18 +212,17 @@ replace 1 line</div>
         throw Exception("Could not find intro snippet in introduction.");
       }
 
-      html = html.replaceAll(
-          introSnippet, '''<div class="codehilite"><pre class="insert-before">
-      default:
-</pre><pre class="insert">
-        <code class="k">if</code> (<code class="i">isDigit</code>(<code class="i">c</code>)) {
+      html = html.replaceAll(introSnippet,
+          '''<div class="codehilite"><pre class="insert-before">      default:
+</pre><pre class="insert">        <code class="k">if</code> (<code class="i">isDigit</code>(<code class="i">c</code>)) {
           <code class="i">number</code>();
         } <code class="k">else</code> {
           <code class="t">Lox</code>.<code class="i">error</code>(<code class="i">line</code>, <code class="s">&quot;Unexpected character.&quot;</code>);
         }
-</pre><pre class="insert-after">
-        break;
-</pre></div><div class="source-file-narrow"><em>lox/Scanner.java</em>, in <em>scanToken</em>(), replace 1 line</div>''');
+</pre><pre class="insert-after">        break;
+</pre></div>
+<div class="source-file-narrow"><em>lox/Scanner.java</em>, in <em>scanToken</em>(), replace 1 line</div>
+''');
     }
 
     // Fix spans in code comments.
