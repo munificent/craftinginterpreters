@@ -18,7 +18,8 @@ class Mustache {
   Mustache([String templateDirectory])
       : _templateDirectory = templateDirectory ?? p.join("asset", "mustache");
 
-  String render(Book book, Page page, String body, {String template}) {
+  String render(Book book, Page page, String body,
+      {String template, bool isKindle}) {
     var part = page.part?.title;
 
     var up = "Table of Contents";
@@ -51,6 +52,10 @@ class Mustache {
       "is_chapter": part != null,
       "is_part": part == null && page.title != null && !isFrontmatter,
       "is_frontmatter": isFrontmatter,
+      if (isKindle != null) ...<String, dynamic>{
+        "is_epub": !isKindle,
+        "is_kindle": isKindle,
+      },
       "title": page.title,
       "part": part,
       "body": body,

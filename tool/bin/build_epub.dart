@@ -234,7 +234,8 @@ replace 1 line</div>
         _asideWithCommentPattern, (match) => '<code>// ${match[1]}</code>');
 
     // Write the output.
-    await _write("${page.fileName}.html", mustache.render(_book, page, html));
+    await _write("${page.fileName}.html",
+        mustache.render(_book, page, html, isKindle: _isKindle));
 
     if (page.isChapter) {
       print("  ${term.green('-')} ${page.numberString}. ${page.title}");
