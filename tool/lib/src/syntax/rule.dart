@@ -27,8 +27,9 @@ abstract class Rule {
 class SimpleRule extends Rule {
   final String tokenType;
 
-  SimpleRule(String pattern, this.tokenType) : super._(pattern);
+  SimpleRule(super.pattern, this.tokenType) : super._();
 
+  @override
   void applyRule(Highlighter highlighter) {
     highlighter.writeToken(tokenType);
   }
@@ -40,8 +41,9 @@ class SimpleRule extends Rule {
 class CaptureRule extends Rule {
   final List<String> tokenTypes;
 
-  CaptureRule(String pattern, this.tokenTypes) : super._(pattern);
+  CaptureRule(super.pattern, this.tokenTypes) : super._();
 
+  @override
   void applyRule(Highlighter highlighter) {
     var match = highlighter.scanner.lastMatch!;
     for (var i = 0; i < tokenTypes.length; i++) {
@@ -57,10 +59,11 @@ class CaptureRule extends Rule {
 
 /// Parses string literals and the escape codes inside them.
 class StringRule extends Rule {
-  static final _escapePattern = RegExp(r"\\.");
+  static final _escapePattern = RegExp(r'\\.');
 
   StringRule() : super._('"');
 
+  @override
   void applyRule(Highlighter highlighter) {
     var scanner = highlighter.scanner;
     var start = scanner.position - 1;
@@ -69,14 +72,14 @@ class StringRule extends Rule {
       if (scanner.scan(_escapePattern)) {
         if (scanner.position > start) {
           highlighter.writeToken(
-            "s",
+            's',
             scanner.substring(start, scanner.position - 2),
           );
         }
-        highlighter.writeToken("e");
+        highlighter.writeToken('e');
         start = scanner.position;
       } else if (scanner.scanChar($double_quote)) {
-        highlighter.writeToken("s", scanner.substring(start, scanner.position));
+        highlighter.writeToken('s', scanner.substring(start, scanner.position));
         return;
       } else {
         scanner.position++;
@@ -84,17 +87,18 @@ class StringRule extends Rule {
     }
 
     // Error: Unterminated string.
-    highlighter.writeToken("err", scanner.substring(start, scanner.position));
+    highlighter.writeToken('err', scanner.substring(start, scanner.position));
   }
 }
 
 /// Parses an identifier and resolves keywords for their token type.
 class IdentifierRule extends Rule {
-  IdentifierRule() : super._(r"[a-zA-Z_][a-zA-Z0-9_]*");
+  IdentifierRule() : super._(r'[a-zA-Z_][a-zA-Z0-9_]*');
 
+  @override
   void applyRule(Highlighter highlighter) {
     var identifier = highlighter.scanner.lastMatch![0];
-    var type = highlighter.language.words[identifier] ?? "i";
+    var type = highlighter.language.words[identifier] ?? 'i';
     highlighter.writeToken(type);
   }
 }

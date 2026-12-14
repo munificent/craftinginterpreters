@@ -3,7 +3,7 @@ import 'package:markdown/markdown.dart';
 final _imagePathPattern = RegExp(r'"([^"]+.png)"');
 
 /// Matches opening XML tag names.
-final _tagPattern = RegExp(r"<([a-z-_0-9]+)");
+final _tagPattern = RegExp(r'<([a-z-_0-9]+)');
 
 final _spanPattern = RegExp(r'<span\s+name="[^"]+">');
 
@@ -27,7 +27,7 @@ class XmlRenderer implements NodeVisitor {
   final List<_Inline> _inlineStack = [];
 
   /// The stack tracking where we are in the document.
-  _Context _context = _Context("main");
+  _Context _context = _Context('main');
 
   String render(List<Node> nodes) {
     for (final node in nodes) {
@@ -35,7 +35,7 @@ class XmlRenderer implements NodeVisitor {
     }
 
     var buffer = StringBuffer();
-    buffer.writeln("<chapter>");
+    buffer.writeln('<chapter>');
 
     _Paragraph? previousMain;
     _Paragraph? previousAside;
@@ -43,7 +43,7 @@ class XmlRenderer implements NodeVisitor {
     for (var paragraph in _paragraphs) {
       String text;
 
-      if (paragraph.context.has("aside")) {
+      if (paragraph.context.has('aside')) {
         text = paragraph.prettyPrint(previousAside);
         previousAside = paragraph;
       } else {
@@ -64,10 +64,11 @@ class XmlRenderer implements NodeVisitor {
       }
     }
 
-    buffer.writeln("</chapter>");
+    buffer.writeln('</chapter>');
     return buffer.toString();
   }
 
+  @override
   void visitText(Text node) {
     var text = node.text;
 
@@ -76,72 +77,72 @@ class XmlRenderer implements NodeVisitor {
     // There are a couple of hand-coded HTML ellipses inside an HTML table.
     text = text.replaceAll(
       '<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.</span>',
-      "&#8230;",
+      '&#8230;',
     );
 
     // Convert the small-caps bitwise operator spans in "Optimization" to
     // custom tags.
     text = text.replaceAllMapped(
       _smallCapsPattern,
-      (match) => "<bitwise>${match[1]}</bitwise>",
+      (match) => '<bitwise>${match[1]}</bitwise>',
     );
 
     text = text
-        .replaceAll("&eacute;", "&#233;")
-        .replaceAll("&ensp;", "&#8194;")
-        .replaceAll("&ldquo;", "&#8220;")
-        .replaceAll("&nbsp;", "&#160;")
-        .replaceAll("&rdquo;", "&#8221;")
-        .replaceAll("&rsquo;", "&#8217;")
-        .replaceAll("&rarr;", "&#8594;")
-        .replaceAll("&sect;", "&#167;")
-        .replaceAll("&thinsp;", "&#8201;")
-        .replaceAll("&times;", "&#215;")
-        .replaceAll("<br>", "<br/>");
+        .replaceAll('&eacute;', '&#233;')
+        .replaceAll('&ensp;', '&#8194;')
+        .replaceAll('&ldquo;', '&#8220;')
+        .replaceAll('&nbsp;', '&#160;')
+        .replaceAll('&rdquo;', '&#8221;')
+        .replaceAll('&rsquo;', '&#8217;')
+        .replaceAll('&rarr;', '&#8594;')
+        .replaceAll('&sect;', '&#167;')
+        .replaceAll('&thinsp;', '&#8201;')
+        .replaceAll('&times;', '&#215;')
+        .replaceAll('<br>', '<br/>');
 
     // Don't send tables to InDesign as XML.
     text = text
-        .replaceAll("<table>", "[table]")
-        .replaceAll("</table>", "[/table]")
-        .replaceAll("<thead>", "[thead]")
-        .replaceAll("</thead>", "[/thead]")
-        .replaceAll("<tbody>", "[tbody]")
-        .replaceAll("</tbody>", "[/tbody]")
-        .replaceAll("<tr>", "[tr]")
-        .replaceAll("</tr>", "[/tr]")
-        .replaceAll("<td>", "[td]")
-        .replaceAll("</td>", "[/td]");
+        .replaceAll('<table>', '[table]')
+        .replaceAll('</table>', '[/table]')
+        .replaceAll('<thead>', '[thead]')
+        .replaceAll('</thead>', '[/thead]')
+        .replaceAll('<tbody>', '[tbody]')
+        .replaceAll('</tbody>', '[/tbody]')
+        .replaceAll('<tr>', '[tr]')
+        .replaceAll('</tr>', '[/tr]')
+        .replaceAll('<td>', '[td]')
+        .replaceAll('</td>', '[/td]');
 
     // Turn aside span locators into little visible markers.
     text = text
-        .replaceAll(_spanPattern, "<mark>@</mark>")
-        .replaceAll("</span>", "");
+        .replaceAll(_spanPattern, '<mark>@</mark>')
+        .replaceAll('</span>', '');
 
     // Discard the challenge and design note divs.
-    if (text.startsWith("<div") || text.startsWith("</div>")) return;
+    if (text.startsWith('<div') || text.startsWith('</div>')) return;
 
     // Convert image tags to just their paths.
-    if (text.startsWith("<img")) {
+    if (text.startsWith('<img')) {
       var imagePath = _imagePathPattern.firstMatch(text)![1]!;
 
       // The GC chapter has a couple of tiny inline images that happen to be in
       // an unordered list. Don't create paragraphs for them.
-      var isInline = _context.has("unordered");
+      var isInline = _context.has('unordered');
 
       // Put main column images in their own paragraph.
-      if (!isInline) _push("image");
+      if (!isInline) _push('image');
       _addText(imagePath);
       if (!isInline) _pop();
       return;
     }
 
     // Include code snippet XML as-is.
-    if (text.startsWith("<location-file>") ||
+    if (text.startsWith('<location-file>') ||
         // "Representing Code" has a few inserted snippets with no location tag.
-        text.startsWith("<context-before>") ||
-        text.startsWith("<interpreter>") ||
-        text.startsWith("<interpreter-between>")) {
-      _push("xml");
+        text.startsWith('<context-before>') ||
+        text.startsWith('<interpreter>') ||
+        text.startsWith('<interpreter-between>')) {
+      _push('xml');
       _addText(text);
       _pop();
       return;
@@ -149,96 +150,89 @@ class XmlRenderer implements NodeVisitor {
 
     // Since aside tags appear in the Markdown as literal HTML, they are parsed
     // as text, not Markdown elements.
-    if (text.startsWith("<aside")) {
-      _push("aside");
+    if (text.startsWith('<aside')) {
+      _push('aside');
       return;
     }
 
-    if (text.startsWith("</aside>")) {
+    if (text.startsWith('</aside>')) {
       _pop();
       return;
     }
 
-    if (text.trimLeft().startsWith("<cite>")) {
-      _push("xml");
+    if (text.trimLeft().startsWith('<cite>')) {
+      _push('xml');
 
       // Use a custom inline style for cite emphasis.
       text = text
-          .replaceAll("<em>", "<cite-em>")
-          .replaceAll("</em>", "</cite-em>");
+          .replaceAll('<em>', '<cite-em>')
+          .replaceAll('</em>', '</cite-em>');
 
       _addText(text.trimLeft());
     } else if (_inlineStack.isNotEmpty) {
       // We're in an inline tag, so add it to that.
       _inlineStack.last.text += text;
     } else {
-      if (_context.name == "xml") {
+      if (_context.name == 'xml') {
         // Hackish. Assume the only <em> tags inside XML blocks are in cites.
         text = text
-            .replaceAll("<em>", "<cite-em>")
-            .replaceAll("</em>", "</cite-em>");
+            .replaceAll('<em>', '<cite-em>')
+            .replaceAll('</em>', '</cite-em>');
       }
 
       _addText(text);
     }
 
-    if (text.endsWith("</cite>")) _pop();
+    if (text.endsWith('</cite>')) _pop();
   }
 
+  @override
   bool visitElementBefore(Element element) {
     switch (element.tag) {
-      case "p":
+      case 'p':
         _resetParagraph();
-        break;
 
-      case "blockquote":
-        _push("quote");
-        break;
+      case 'blockquote':
+        _push('quote');
 
-      case "h2":
+      case 'h2':
         var text = element.textContent;
-        if (text == "Challenges") {
-          _context = _Context("challenges");
-        } else if (text.contains("Design Note")) {
-          _context = _Context("design");
+        if (text == 'Challenges') {
+          _context = _Context('challenges');
+        } else if (text.contains('Design Note')) {
+          _context = _Context('design');
         }
-        _push("heading");
-        break;
+        _push('heading');
 
-      case "h3":
-        _push("subheading");
-        break;
+      case 'h3':
+        _push('subheading');
 
-      case "ol":
-        _push("ordered");
+      case 'ol':
+        _push('ordered');
 
         // Immediately push a subcontext to mark the first list item.
-        _push("first");
-        break;
+        _push('first');
 
-      case "pre":
-        _push("pre");
-        break;
+      case 'pre':
+        _push('pre');
 
-      case "ul":
-        _push("unordered");
-        break;
+      case 'ul':
+        _push('unordered');
 
-      case "li":
+      case 'li':
         // If we're on the first item, discard it and replace it with the next
         // item. The first item restarts numbering but later ones don't.
-        if (_context.name != "first") _push("item");
-        break;
+        if (_context.name != 'first') _push('item');
 
-      case "a":
+      case 'a':
         // TODO: What do we want to do with links? Highlight them somehow so
         // that I decide if the surrounding text needs tweaking?
         break;
 
-      case "code":
-      case "em":
-      case "small":
-      case "strong":
+      case 'code':
+      case 'em':
+      case 'small':
+      case 'strong':
         // Inline tags.
 
         // If we're in an inline tags already, flatten them by emitting inline
@@ -256,70 +250,66 @@ class XmlRenderer implements NodeVisitor {
         }
 
         String tag;
-        if (tagParts.contains("code")) {
+        if (tagParts.contains('code')) {
           // Code formatting wipes out italics or bold.
-          tag = "code";
+          tag = 'code';
         } else {
           tagParts.sort();
-          tag = tagParts.join("-");
+          tag = tagParts.join('-');
         }
         // Make a tag name that includes all nested tags. We'll define separate
         // styles for each combination.
         _inlineStack.add(_Inline(tag));
-        break;
 
       default:
-        print("Unexpected open tag ${element.tag}.");
+        print('Unexpected open tag ${element.tag}.');
     }
 
     return !element.isEmpty;
   }
 
+  @override
   void visitElementAfter(Element element) {
     switch (element.tag) {
-      case "blockquote":
-      case "h2":
-      case "h3":
-      case "pre":
+      case 'blockquote':
+      case 'h2':
+      case 'h3':
+      case 'pre':
         _pop();
-        break;
 
-      case "ol":
-      case "ul":
+      case 'ol':
+      case 'ul':
         // If we still have a context for the item, it means we have a Markdown
         // list with no paragraph tags inside the items. There are a couple of
         // those in the book.
-        if (_context.name == "first" || _context.name == "item") _pop();
+        if (_context.name == 'first' || _context.name == 'item') _pop();
 
         // Pop the list itself.
         _pop();
-        break;
 
-      case "a":
+      case 'a':
         // Nothing to do.
         break;
 
-      case "li":
-      case "p":
+      case 'li':
+      case 'p':
         // The first paragraph in each list item has a special style so that
         // apply the bullet or number. Later paragraphs in the same list item
         // do not.
 
         // We match both <p> and <li> so that lists without paragraphs inside
         // don't leave lingering item contexts.
-        if (_context.name == "first" || _context.name == "item") _pop();
-        break;
+        if (_context.name == 'first' || _context.name == 'item') _pop();
 
-      case "code":
-      case "em":
-      case "small":
-      case "strong":
+      case 'code':
+      case 'em':
+      case 'small':
+      case 'strong':
         // Inline tags.
         _addInline(_inlineStack.removeLast());
-        break;
 
       default:
-        print("Unexpected close tag ${element.tag}.");
+        print('Unexpected close tag ${element.tag}.');
     }
   }
 
@@ -339,7 +329,7 @@ class XmlRenderer implements NodeVisitor {
     // Discard any leading whitespace at the beginning of list items.
     var paragraph = _paragraphs.last;
     if (paragraph.contents.isEmpty &&
-        (_context.has("ordered") || _context.has("unordered"))) {
+        (_context.has('ordered') || _context.has('unordered'))) {
       text = text.trimLeft();
     }
 
@@ -388,9 +378,9 @@ class _Context {
     var depth = 0;
 
     for (_Context? context = this; context != null; context = context.parent) {
-      if (context.name == "ordered" || context.name == "unordered") {
+      if (context.name == 'ordered' || context.name == 'unordered') {
         depth++;
-      } else if (context.name == "aside") {
+      } else if (context.name == 'aside') {
         // Content inside an aside inside a list item isn't really part of the
         // list.
         break;
@@ -403,49 +393,47 @@ class _Context {
   String get paragraphTag {
     var tag = name;
     var depth = listDepth;
-    if (depth > 2) print("Unexpected deep list nesting $this.");
+    if (depth > 2) print('Unexpected deep list nesting $this.');
 
     switch (tag) {
-      case "main":
-        return "p";
-      case "challenges":
+      case 'main':
+        return 'p';
+      case 'challenges':
         // There's only paragraph of non-list prose text and that's also
         // indented like a list (so that it lines up with the heading), so just
         // use the same style for both.
-        return "challenges-list-p";
-      case "design":
-        return "design-p";
-      case "aside":
-        return "aside";
-      case "xml":
-        return "xml";
+        return 'challenges-list-p';
+      case 'design':
+        return 'design-p';
+      case 'aside':
+        return 'aside';
+      case 'xml':
+        return 'xml';
 
-      case "first":
-      case "item":
-        tag = "${parent!.name}-$tag";
-        if (depth > 1) tag = "sublist-$tag";
-        break;
+      case 'first':
+      case 'item':
+        tag = '${parent!.name}-$tag';
+        if (depth > 1) tag = 'sublist-$tag';
 
-      case "ordered":
-      case "unordered":
-        tag = "list-p";
-        if (depth > 1) tag = "sublist-$tag";
-        break;
+      case 'ordered':
+      case 'unordered':
+        tag = 'list-p';
+        if (depth > 1) tag = 'sublist-$tag';
 
       default:
         if (depth > 1) {
-          tag = "sublist-$tag";
+          tag = 'sublist-$tag';
         } else if (depth > 0) {
-          tag = "list-$tag";
+          tag = 'list-$tag';
         }
     }
 
-    if (isIn("aside")) {
-      tag = "aside-$tag";
-    } else if (isIn("challenges")) {
-      tag = "challenges-$tag";
-    } else if (isIn("design")) {
-      tag = "design-$tag";
+    if (isIn('aside')) {
+      tag = 'aside-$tag';
+    } else if (isIn('challenges')) {
+      tag = 'challenges-$tag';
+    } else if (isIn('design')) {
+      tag = 'design-$tag';
     }
 
     return tag;
@@ -454,17 +442,18 @@ class _Context {
   /// The prefix to apply to inline tags within this context or the empty string
   /// it none should be added.
   String get inlinePrefix {
-    if (has("aside")) return "aside";
-    if (has("challenges")) return "challenges";
-    if (has("design")) return "design";
-    if (has("quote")) return "quote";
+    if (has('aside')) return 'aside';
+    if (has('challenges')) return 'challenges';
+    if (has('design')) return 'design';
+    if (has('quote')) return 'quote';
 
-    return "";
+    return '';
   }
 
+  @override
   String toString() {
     if (parent == null) return name;
-    return "$parent > $name";
+    return '$parent > $name';
   }
 }
 
@@ -478,22 +467,22 @@ class _Paragraph {
 
   bool _isNext(String tag, String previousTag) {
     const nextTags = {
-      "aside",
-      "challenges-p",
-      "challenges-list-p",
-      "design-p",
-      "design-list-p",
-      "list-p",
-      "p",
+      'aside',
+      'challenges-p',
+      'challenges-list-p',
+      'design-p',
+      'design-list-p',
+      'list-p',
+      'p',
     };
 
     if (tag == previousTag) return nextTags.contains(tag);
 
     // The paragraph after a bullet item is also a next.
-    if (tag.endsWith("list-p")) {
+    if (tag.endsWith('list-p')) {
       // This includes both "unordered" and "ordered", tags that start with
       // "challenges" or "design", and ones that end with "first" or "item".
-      return previousTag.contains("ordered-");
+      return previousTag.contains('ordered-');
     }
 
     return false;
@@ -504,16 +493,16 @@ class _Paragraph {
     var tag = context.paragraphTag;
 
     if (previous != null && _isNext(tag, previous.context.paragraphTag)) {
-      tag += "-next";
+      tag += '-next';
     }
 
-    if (tag != "xml") buffer.write("<$tag>");
+    if (tag != 'xml') buffer.write('<$tag>');
 
     for (var inline in contents) {
       inline.prettyPrint(buffer, context);
     }
 
-    if (tag != "xml") buffer.write("</$tag>");
+    if (tag != 'xml') buffer.write('</$tag>');
     buffer.writeln();
     return buffer.toString();
   }
@@ -526,7 +515,7 @@ class _Inline {
 
   String text;
 
-  _Inline(this.tag, [this.text = ""]);
+  _Inline(this.tag, [this.text = '']);
 
   bool get isText => tag == null;
 
@@ -538,8 +527,8 @@ class _Inline {
 
     var fullTag = tag;
     var prefix = context.inlinePrefix;
-    if (prefix != "") fullTag = "$prefix-$fullTag";
+    if (prefix != '') fullTag = '$prefix-$fullTag';
 
-    buffer.write("<$fullTag>$text</$fullTag>");
+    buffer.write('<$fullTag>$text</$fullTag>');
   }
 }

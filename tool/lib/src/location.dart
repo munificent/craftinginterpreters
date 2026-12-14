@@ -26,10 +26,10 @@ class Location {
     _name = value;
   }
 
-  bool get isFile => kind == "file";
+  bool get isFile => kind == 'file';
 
   bool get isFunction =>
-      const {"constructor", "function", "method"}.contains(kind);
+      const {'constructor', 'function', 'method'}.contains(kind);
 
   int get depth {
     Location? current = this;
@@ -41,23 +41,24 @@ class Location {
     return result;
   }
 
+  @override
   String toString() {
-    var result = "$kind $name";
-    if (signature != null) result += "($signature)";
-    if (parent != null) result = "$parent > $result";
+    var result = '$kind $name';
+    if (signature != null) result += '($signature)';
+    if (parent != null) result = '$parent > $result';
     return result;
   }
 
   /// Generates a string of HTML that describes a snippet at this location,
   /// when following the [preceding] location.
   String? toHtml(Location? preceding, List<String> removed) {
-    if (kind == "new") return "create new file";
-    if (kind == "top") return "add to top of file";
+    if (kind == 'new') return 'create new file';
+    if (kind == 'top') return 'add to top of file';
 
     // Note: The order of these is highly significant.
     // TODO: Use if-case.
-    if (kind == "class" && parent?.kind == "class") {
-      return "nest inside class <em>${parent!.name}</em>";
+    if (kind == 'class' && parent?.kind == 'class') {
+      return 'nest inside class <em>${parent!.name}</em>';
     }
 
     if (isFunction && preceding == this) {
@@ -65,38 +66,38 @@ class Location {
       //  be treated as in the same function. But we can't always look at the
       //  signature because there's another place where a change signature would
       //  confuse the build script. So just check for the one-off case here.
-      if (name == "resolve" && signature == "Expr expr") {
-        return "add after <em>${preceding!.name}</em>(${preceding.signature})";
+      if (name == 'resolve' && signature == 'Expr expr') {
+        return 'add after <em>${preceding!.name}</em>(${preceding.signature})';
       }
 
       // We're still inside a function.
-      return "in <em>$name</em>()";
+      return 'in <em>$name</em>()';
     }
 
     if (isFunction && removed.isNotEmpty) {
       // Hack. We don't appear to be in the middle of a function, but we are
       // replacing lines, so assume we're replacing the entire function.
-      return "$kind <em>$name</em>()";
+      return '$kind <em>$name</em>()';
     }
 
     if (parent == preceding && !preceding!.isFile) {
       // We're nested inside a type.
-      return "in ${preceding.kind} <em>${preceding.name}</em>";
+      return 'in ${preceding.kind} <em>${preceding.name}</em>';
     }
 
     if (preceding == this && !isFile) {
       // We're still inside a type.
-      return "in $kind <em>$name</em>";
+      return 'in $kind <em>$name</em>';
     }
 
     if (preceding!.isFunction) {
       // We aren't inside a function, but we do know the preceding one.
-      return "add after <em>${preceding.name}</em>()";
+      return 'add after <em>${preceding.name}</em>()';
     }
 
     if (!preceding.isFile) {
       // We aren't inside any function, but we do know what we follow.
-      return "add after ${preceding.kind} <em>${preceding.name}</em>";
+      return 'add after ${preceding.kind} <em>${preceding.name}</em>';
     }
 
     // If we get here, there isn't a useful location to show. The snippet will
@@ -111,13 +112,13 @@ class Location {
   /// This is similar to [toHtml] but uses different tags and places the
   /// signatures inside the tags instead of outside.
   String? toXml(Location preceding, List<String> removed) {
-    if (kind == "new") return "create new file";
-    if (kind == "top") return "add to top of file";
+    if (kind == 'new') return 'create new file';
+    if (kind == 'top') return 'add to top of file';
 
     // Note: The order of these is highly significant.
     // TODO: Use if-case.
-    if (kind == "class" && parent?.kind == "class") {
-      return "nest inside class <location-type>${parent!.name}</location-type>";
+    if (kind == 'class' && parent?.kind == 'class') {
+      return 'nest inside class <location-type>${parent!.name}</location-type>';
     }
 
     if (isFunction && preceding == this) {
@@ -125,45 +126,45 @@ class Location {
       //  be treated as in the same function. But we can't always look at the
       //  signature because there's another place where a change signature would
       //  confuse the build script. So just check for the one-off case here.
-      if (name == "resolve" && signature == "Expr expr") {
-        return "add after <location-fn>${preceding.name}"
-            "(${preceding.signature})</location-fn>";
+      if (name == 'resolve' && signature == 'Expr expr') {
+        return 'add after <location-fn>${preceding.name}'
+            '(${preceding.signature})</location-fn>';
       }
 
       // We're still inside a function.
-      return "in <location-fn>$name()</location-fn>";
+      return 'in <location-fn>$name()</location-fn>';
     }
 
     if (isFunction && removed.isNotEmpty) {
       // Hack. We don't appear to be in the middle of a function, but we are
       // replacing lines, so assume we're replacing the entire function.
-      return "$kind <location-fn>$name()</location-fn>";
+      return '$kind <location-fn>$name()</location-fn>';
     }
 
     if (parent == preceding && !preceding.isFile) {
       // We're nested inside a type.
-      return "in ${preceding.kind} "
-          "<location-type>${preceding.name}</location-type>";
+      return 'in ${preceding.kind} '
+          '<location-type>${preceding.name}</location-type>';
     }
 
     if (preceding == this && !isFile) {
       // We're still inside a type.
-      return "in $kind <location-type>$name</location-type>";
+      return 'in $kind <location-type>$name</location-type>';
     }
 
     if (preceding.isFunction) {
       // We aren't inside a function, but we do know the preceding one.
-      return "add after <location-fn>${preceding.name}()</location-fn>";
+      return 'add after <location-fn>${preceding.name}()</location-fn>';
     }
 
     if (!preceding.isFile) {
       // We aren't inside any function, but we do know what we follow.
       if (preceding.isFunction) {
-        return "add after ${preceding.kind} "
-            "<location-fn>${preceding.name}()</location-fn>";
+        return 'add after ${preceding.kind} '
+            '<location-fn>${preceding.name}()</location-fn>';
       } else {
-        return "add after ${preceding.kind} "
-            "<location-type>${preceding.name}</location-type>";
+        return 'add after ${preceding.kind} '
+            '<location-type>${preceding.name}</location-type>';
       }
     }
 
@@ -173,6 +174,7 @@ class Location {
     return null;
   }
 
+  @override
   bool operator ==(Object other) {
     // Note: Signature is deliberately not considered part of equality. There's
     // a case in calls-and-functions where the signature of a function changes
@@ -181,6 +183,7 @@ class Location {
     return other is Location && kind == other.kind && name == other.name;
   }
 
+  @override
   int get hashCode => kind.hashCode ^ name.hashCode;
 
   /// Discard as many children as needed to get to [depth] parents.

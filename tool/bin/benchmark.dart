@@ -31,7 +31,7 @@ void runBenchmark(String interpreter, String benchmark) {
     if (elapsed < best) best = elapsed;
 
     var bestSeconds = best.toStringAsFixed(2);
-    print("trial #$trial  $interpreter   best ${bestSeconds}s");
+    print('trial #$trial  $interpreter   best ${bestSeconds}s');
     trial++;
   }
 }
@@ -39,12 +39,12 @@ void runBenchmark(String interpreter, String benchmark) {
 /// Runs the benchmark once and returns the elapsed time.
 double runTrial(String interpreter, String benchmark) {
   var result = Process.runSync(interpreter, [
-    p.join("test", "benchmark", "$benchmark.lox"),
+    p.join('test', 'benchmark', '$benchmark.lox'),
   ]);
   var outLines = const LineSplitter().convert(result.stdout as String);
 
   // Remove the trailing last empty line.
-  if (outLines.last == "") outLines.removeLast();
+  if (outLines.last == '') outLines.removeLast();
 
   // The benchmark should print the elapsed time last.
   return double.parse(outLines.last);
@@ -79,20 +79,20 @@ void runComparison(List<String> interpreters, String benchmark) {
     // "work" is just the total thing the benchmark does.
     var worstWork = 1.0 / worstTime;
 
-    print("trial #$trial");
+    print('trial #$trial');
     for (var interpreter in interpreters) {
       String suffix;
       if (interpreter == bestInterpreter) {
         var bestWork = 1.0 / best[interpreter]!;
         var workRatio = bestWork / worstWork;
         var faster = 100 * (workRatio - 1.0);
-        suffix = "${faster.toStringAsFixed(4)}% faster";
+        suffix = '${faster.toStringAsFixed(4)}% faster';
       } else {
         var ratio = best[interpreter]! / bestTime;
-        suffix = "${ratio.toStringAsFixed(4)}x time of best";
+        suffix = '${ratio.toStringAsFixed(4)}x time of best';
       }
       var bestString = best[interpreter]!.toStringAsFixed(4);
-      print("  ${interpreter.padRight(30)}   best ${bestString}s  $suffix");
+      print('  ${interpreter.padRight(30)}   best ${bestString}s  $suffix');
     }
 
     trial++;

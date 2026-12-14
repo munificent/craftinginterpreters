@@ -3,20 +3,20 @@ import 'package:markdown/markdown.dart';
 /// Custom Markdown to HTML renderer with some tweaks for the output we want.
 class HtmlRenderer implements NodeVisitor {
   static const _blockTags = {
-    "blockquote",
-    "div",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "hr",
-    "li",
-    "ol",
-    "p",
-    "pre",
-    "ul",
+    'blockquote',
+    'div',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'hr',
+    'li',
+    'ol',
+    'p',
+    'pre',
+    'ul',
   };
 
   // TODO: Make private.
@@ -35,15 +35,16 @@ class HtmlRenderer implements NodeVisitor {
     return _buffer.toString();
   }
 
+  @override
   void visitText(Text text) {
     var content = text.text;
     var trimmed = content.trimLeft();
 
     // Put a newline before inline HTML markup for block-level tags.
-    if (trimmed.startsWith("<aside") ||
-        trimmed.startsWith("</aside") ||
-        trimmed.startsWith("<div") ||
-        trimmed.startsWith("</div")) {
+    if (trimmed.startsWith('<aside') ||
+        trimmed.startsWith('</aside') ||
+        trimmed.startsWith('<div') ||
+        trimmed.startsWith('</div')) {
       _buffer.writeln();
       content = content.trimLeft();
     }
@@ -60,6 +61,7 @@ class HtmlRenderer implements NodeVisitor {
     _lastVisitedTag = null;
   }
 
+  @override
   bool visitElementBefore(Element element) {
     // Separate block-level elements with newlines.
     if (_buffer.isNotEmpty && _blockTags.contains(element.tag)) {
@@ -86,6 +88,7 @@ class HtmlRenderer implements NodeVisitor {
     }
   }
 
+  @override
   void visitElementAfter(Element element) {
     assert(identical(_elementStack.last, element));
 

@@ -6,29 +6,29 @@ import 'location.dart';
 import 'page.dart';
 
 final _blockPattern = RegExp(
-  r"^/\* ([A-Z][A-Za-z\s]+) ([-a-z0-9]+) < ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$",
+  r'^/\* ([A-Z][A-Za-z\s]+) ([-a-z0-9]+) < ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$',
 );
-final _blockSnippetPattern = RegExp(r"^/\* < ([-a-z0-9]+)$");
-final _beginSnippetPattern = RegExp(r"^//> ([-a-z0-9]+)$");
-final _endSnippetPattern = RegExp(r"^//< ([-a-z0-9]+)$");
-final _beginChapterPattern = RegExp(r"^//> ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$");
-final _endChapterPattern = RegExp(r"^//< ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$");
+final _blockSnippetPattern = RegExp(r'^/\* < ([-a-z0-9]+)$');
+final _beginSnippetPattern = RegExp(r'^//> ([-a-z0-9]+)$');
+final _endSnippetPattern = RegExp(r'^//< ([-a-z0-9]+)$');
+final _beginChapterPattern = RegExp(r'^//> ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$');
+final _endChapterPattern = RegExp(r'^//< ([A-Z][A-Za-z\s]+) ([-a-z0-9]+)$');
 
 // Hacky regexes that matches various declarations.
-final _constructorPattern = RegExp(r"^  ([A-Z][a-z]\w+)\(");
-final _functionPattern = RegExp(r"(\w+)>*\*? (\w+)\(([^)]*)");
-final _variablePattern = RegExp(r"^\w+\*? (\w+)(;| = )");
-final _structPattern = RegExp(r"^struct (\w+)? {$");
+final _constructorPattern = RegExp(r'^  ([A-Z][a-z]\w+)\(');
+final _functionPattern = RegExp(r'(\w+)>*\*? (\w+)\(([^)]*)');
+final _variablePattern = RegExp(r'^\w+\*? (\w+)(;| = )');
+final _structPattern = RegExp(r'^struct (\w+)? {$');
 final _typePattern = RegExp(
-  r"(public )?(abstract )?(class|enum|interface) ([A-Z]\w+)",
+  r'(public )?(abstract )?(class|enum|interface) ([A-Z]\w+)',
 );
-final _namedTypedefPattern = RegExp(r"^typedef (enum|struct|union) (\w+) {$");
-final _unnamedTypedefPattern = RegExp(r"^typedef (enum|struct|union) {$");
-final _typedefNamePattern = RegExp(r"^\} (\w+);$");
+final _namedTypedefPattern = RegExp(r'^typedef (enum|struct|union) (\w+) {$');
+final _unnamedTypedefPattern = RegExp(r'^typedef (enum|struct|union) {$');
+final _typedefNamePattern = RegExp(r'^\} (\w+);$');
 
 /// Reserved words that can appear like a return type in a function declaration
 /// but shouldn't be treated as one.
-const _keywords = {"new", "return", "throw"};
+const _keywords = {'new', 'return', 'throw'};
 
 class SourceFileParser {
   final Book _book;
@@ -44,7 +44,7 @@ class SourceFileParser {
   factory SourceFileParser(Book book, String path, String relative) {
     var file = SourceFile(relative);
     var lines = File(path).readAsLinesSync();
-    var location = Location(null, "file", file.nicePath);
+    var location = Location(null, 'file', file.nicePath);
     return SourceFileParser._(book, file, lines, location);
   }
 
@@ -116,20 +116,20 @@ class SourceFileParser {
     // See if we reached a new function or method declaration.
     var match = _functionPattern.firstMatch(line);
     if (match != null &&
-        !line.contains("#define") &&
+        !line.contains('#define') &&
         !_keywords.contains(match[1])) {
       // Hack. Don't get caught by comments or string literals.
-      if (!line.contains("//") && !line.contains('"')) {
-        var isFunctionDeclaration = line.endsWith(";");
+      if (!line.contains('//') && !line.contains('"')) {
+        var isFunctionDeclaration = line.endsWith(';');
 
         // Hack: Handle multi-line declarations.
-        if (line.endsWith(",") && _lines[lineIndex + 1].endsWith(";")) {
+        if (line.endsWith(',') && _lines[lineIndex + 1].endsWith(';')) {
           isFunctionDeclaration = true;
         }
 
         _location = Location(
           _location,
-          _file.language == "java" ? "method" : "function",
+          _file.language == 'java' ? 'method' : 'function',
           match[2],
           signature: match[3],
           isFunctionDeclaration: isFunctionDeclaration,
@@ -140,7 +140,7 @@ class SourceFileParser {
 
     match = _constructorPattern.firstMatch(line);
     if (match != null) {
-      _location = Location(_location, "constructor", match[1]);
+      _location = Location(_location, 'constructor', match[1]);
       return;
     }
 
@@ -148,7 +148,7 @@ class SourceFileParser {
     match = _typePattern.firstMatch(line);
     if (match != null) {
       // Hack. Don't get caught by comments or string literals.
-      if (!line.contains("//") && !line.contains('"')) {
+      if (!line.contains('//') && !line.contains('"')) {
         var kind = match[3]!;
         var name = match[4]!;
         _location = Location(_location, kind, name);
@@ -158,7 +158,7 @@ class SourceFileParser {
 
     match = _structPattern.firstMatch(line);
     if (match != null) {
-      _location = Location(_location, "struct", match[1]!);
+      _location = Location(_location, 'struct', match[1]!);
       return;
     }
 
@@ -178,7 +178,7 @@ class SourceFileParser {
 
     match = _variablePattern.firstMatch(line);
     if (match != null) {
-      _location = Location(_location, "variable", match[1]);
+      _location = Location(_location, 'variable', match[1]);
       return;
     }
   }
@@ -193,11 +193,11 @@ class SourceFileParser {
     }
 
     // Use "startsWith" to include lines like "} [aside-marker]".
-    if (line.startsWith("}")) {
+    if (line.startsWith('}')) {
       _location = _location.popToDepth(0);
-    } else if (line.startsWith("  }")) {
+    } else if (line.startsWith('  }')) {
       _location = _location.popToDepth(1);
-    } else if (line.startsWith("    }")) {
+    } else if (line.startsWith('    }')) {
       _location = _location.popToDepth(2);
     }
 
@@ -208,12 +208,12 @@ class SourceFileParser {
     }
 
     // Module variables are only a single line.
-    if (_location.kind == "variable") {
+    if (_location.kind == 'variable') {
       _location = _location.parent!;
     }
 
     // Hack. There is a one-line class in Parser.java.
-    if (line.contains("class ParseError")) {
+    if (line.contains('class ParseError')) {
       _location = _location.parent!;
     }
   }
@@ -241,7 +241,7 @@ class SourceFileParser {
       return true;
     }
 
-    if (line.trim() == "*/" && _currentState.end != null) {
+    if (line.trim() == '*/' && _currentState.end != null) {
       _location = _locationBeforeBlock!;
       _pop();
       return true;
@@ -342,8 +342,9 @@ class _ParseState {
 
   _ParseState(this.start, [this.end]);
 
+  @override
   String toString() {
-    if (end != null) return "_ParseState($start > $end)";
-    return "_ParseState($start)";
+    if (end != null) return '_ParseState($start > $end)';
+    return '_ParseState($start)';
   }
 }

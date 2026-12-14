@@ -14,13 +14,16 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 
   final Format _format;
 
+  @override
   RegExp get pattern => _codeFencePattern;
 
   HighlightedCodeBlockSyntax(this._format);
 
+  @override
   bool canParse(BlockParser parser) =>
       pattern.firstMatch(parser.current.content) != null;
 
+  @override
   List<Line?> parseChildLines(BlockParser parser) {
     var childLines = <Line?>[];
     parser.advance();
@@ -39,6 +42,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
     return childLines;
   }
 
+  @override
   Node parse(BlockParser parser) {
     // Get the syntax identifier, if there is one.
     var match = pattern.firstMatch(parser.current.content)!;
@@ -48,11 +52,11 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
     var childLines = parseChildLines(parser);
 
     String code;
-    if (language == "text") {
+    if (language == 'text') {
       // Don't syntax highlight text.
       var buffer = StringBuffer();
       if (!_format.isPrint) {
-        buffer.write("<pre>");
+        buffer.write('<pre>');
 
         // The HTML spec mandates that a leading newline after '<pre>' is
         // ignored.
@@ -74,13 +78,13 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
         buffer.write(line.content.escapeHtml);
         if (_format.isPrint) {
           // Soft break, so that the code stays one paragraph.
-          buffer.write("&#x2028;");
+          buffer.write('&#x2028;');
         } else {
           buffer.writeln();
         }
       }
 
-      if (!_format.isPrint) buffer.write("</pre>");
+      if (!_format.isPrint) buffer.write('</pre>');
 
       code = buffer.toString();
     } else {
@@ -100,14 +104,14 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 
       // Replace newlines with soft breaks so that InDesign treats the entire
       // snippet as a single paragraph and keeps it together.
-      code = code.replaceAll("\n", "&#x2028;");
+      code = code.replaceAll('\n', '&#x2028;');
 
       // Don't wrap in a div for XML.
-      return Element.text("pre", code);
+      return Element.text('pre', code);
     }
 
-    var element = Element.text("div", code);
-    element.attributes["class"] = "codehilite";
+    var element = Element.text('div', code);
+    element.attributes['class'] = 'codehilite';
     return element;
   }
 }
@@ -122,11 +126,14 @@ class CodeTagBlockSyntax extends BlockSyntax {
 
   CodeTagBlockSyntax(this._book, this._page, this._format);
 
+  @override
   RegExp get pattern => _startPattern;
 
+  @override
   bool canParse(BlockParser parser) =>
       pattern.firstMatch(parser.current.content) != null;
 
+  @override
   Node parse(BlockParser parser) {
     var match = pattern.firstMatch(parser.current.content)!;
     var name = match[1]!;
@@ -148,8 +155,8 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
   // in introduction.md.
 
   if (snippet == null) {
-    print("Undefined snippet ${tag.name}");
-    return "<strong>ERROR: Missing snippet ${tag.name}</strong>\n";
+    print('Undefined snippet ${tag.name}');
+    return '<strong>ERROR: Missing snippet ${tag.name}</strong>\n';
   }
 
   var location = <String>[];
@@ -163,7 +170,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
       format,
       buffer,
       snippet.contextBefore,
-      cssClass: snippet.added.isNotEmpty ? "insert-before" : null,
+      cssClass: snippet.added.isNotEmpty ? 'insert-before' : null,
     );
   }
 
@@ -173,16 +180,16 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
       snippet.file.language,
       [snippet.addedComma!],
       format,
-      preClass: "insert-before",
+      preClass: 'insert-before',
     );
-    var comma = commaLine.lastIndexOf(",");
+    var comma = commaLine.lastIndexOf(',');
     buffer.write(commaLine.substring(0, comma));
     buffer.write('<span class="insert-comma">,</span>');
     buffer.write(commaLine.substring(comma + 1));
   }
 
   if (tag.showLocation) {
-    var lines = location.join("<br>\n");
+    var lines = location.join('<br>\n');
     buffer.writeln('<div class="source-file">$lines</div>');
   }
 
@@ -190,7 +197,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
     snippet.file.language,
     snippet.added,
     format,
-    preClass: tag.beforeCount > 0 || tag.afterCount > 0 ? "insert" : null,
+    preClass: tag.beforeCount > 0 || tag.afterCount > 0 ? 'insert' : null,
   );
   buffer.write(added);
 
@@ -199,14 +206,14 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
       format,
       buffer,
       snippet.contextAfter,
-      cssClass: snippet.added.isNotEmpty ? "insert-after" : null,
+      cssClass: snippet.added.isNotEmpty ? 'insert-after' : null,
     );
   }
 
   buffer.writeln('</div>');
 
   if (tag.showLocation) {
-    var lines = location.join(", ");
+    var lines = location.join(', ');
     buffer.writeln('<div class="source-file-narrow">$lines</div>');
   }
 
@@ -219,12 +226,12 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   if (tag.showLocation) buffer.writeln(snippet.locationXml);
 
   if (snippet.contextBefore.isNotEmpty) {
-    _writeContextXml(buffer, snippet.contextBefore, "before");
+    _writeContextXml(buffer, snippet.contextBefore, 'before');
   }
 
   if (snippet.addedComma != null) {
     // TODO: How should this look in print?
-    buffer.write("TODO added comma");
+    buffer.write('TODO added comma');
   }
 
   // Use different tags based on whether there is context before, after,
@@ -232,20 +239,20 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   String insertTag;
   if (tag.beforeCount > 0) {
     if (tag.afterCount > 0) {
-      insertTag = "interpreter-between";
+      insertTag = 'interpreter-between';
     } else {
-      insertTag = "interpreter-after";
+      insertTag = 'interpreter-after';
     }
   } else {
     if (tag.afterCount > 0) {
-      insertTag = "interpreter-before";
+      insertTag = 'interpreter-before';
     } else {
-      insertTag = "interpreter";
+      insertTag = 'interpreter';
     }
   }
 
   if (snippet.contextBefore.isNotEmpty) buffer.writeln();
-  buffer.write("<$insertTag>");
+  buffer.write('<$insertTag>');
 
   var code = formatCode(snippet.file.language, snippet.added, Format.print);
   // Discard the trailing newline so we don't end up with a blank paragraph
@@ -254,14 +261,14 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
 
   // Replace newlines with soft breaks so that InDesign treats the entire
   // snippet as a single paragraph and keeps it together.
-  code = code.replaceAll("\n", "&#x2028;");
+  code = code.replaceAll('\n', '&#x2028;');
 
   buffer.write(code);
-  buffer.write("</$insertTag>");
+  buffer.write('</$insertTag>');
 
   if (snippet.contextAfter.isNotEmpty) {
     buffer.writeln();
-    _writeContextXml(buffer, snippet.contextAfter, "after");
+    _writeContextXml(buffer, snippet.contextAfter, 'after');
   }
 
   return buffer.toString();
@@ -273,9 +280,9 @@ void _writeContextHtml(
   List<String> lines, {
   String? cssClass,
 }) {
-  buffer.write("<pre");
+  buffer.write('<pre');
   if (cssClass != null) buffer.write(' class="$cssClass"');
-  buffer.write(">");
+  buffer.write('>');
 
   // The HTML spec mandates that a leading newline after '<pre>' is ignored.
   // https://html.spec.whatwg.org/#element-restrictions
@@ -287,19 +294,19 @@ void _writeContextHtml(
     buffer.writeln(line.escapeHtml);
   }
 
-  buffer.write("</pre>");
+  buffer.write('</pre>');
 }
 
 void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
   if (lines.isEmpty) return;
 
-  buffer.write("<context-$tag>");
+  buffer.write('<context-$tag>');
   var first = true;
   for (var line in lines) {
     // Soft break, so that the context stays one paragraph.
-    if (!first) buffer.write("&#x2028;");
+    if (!first) buffer.write('&#x2028;');
     first = false;
     buffer.write(line.escapeHtml);
   }
-  buffer.write("</context-$tag>");
+  buffer.write('</context-$tag>');
 }

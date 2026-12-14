@@ -17,7 +17,7 @@ var _filePool = Pool(200);
 Future<void> splitChapter(Book book, Page chapter, [CodeTag? tag]) async {
   var futures = <Future<void>>[];
 
-  for (var file in Glob("${chapter.language}/**.{c,h,java}").listSync()) {
+  for (var file in Glob('${chapter.language}/**.{c,h,java}').listSync()) {
     futures.add(_splitSourceFile(book, chapter, file.path, tag));
   }
 
@@ -33,19 +33,19 @@ Future<void> _splitSourceFile(
   var relative = p.relative(sourcePath, from: chapter.language);
 
   // Don't split the generated files.
-  if (relative == "com/craftinginterpreters/lox/Expr.java") return;
-  if (relative == "com/craftinginterpreters/lox/Stmt.java") return;
+  if (relative == 'com/craftinginterpreters/lox/Expr.java') return;
+  if (relative == 'com/craftinginterpreters/lox/Stmt.java') return;
 
   var package = chapter.shortName;
   if (tag != null) {
-    package = p.join("snippets", package, tag.directory);
+    package = p.join('snippets', package, tag.directory);
   }
 
   // If we're generating the split for an entire chapter, include all its
   // snippets.
   tag ??= book.lastSnippet(chapter).tag;
 
-  var outputFile = File(p.join("gen", package, relative));
+  var outputFile = File(p.join('gen', package, relative));
 
   var resource = await _filePool.request();
   try {
@@ -86,9 +86,9 @@ String _generateSourceFile(
       // Hack. In generate_ast.java, we split up a parameter list among
       // multiple chapters, which leads to hanging commas in some cases.
       // Remove them.
-      if (line.text.trim().startsWith(")")) {
+      if (line.text.trim().startsWith(')')) {
         var text = buffer.toString();
-        if (text.endsWith(",\n")) {
+        if (text.endsWith(',\n')) {
           buffer.clear();
           buffer.writeln(text.substring(0, text.length - 2));
         }

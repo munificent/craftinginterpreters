@@ -52,19 +52,19 @@ class Snippet {
   /// Describes where in the file this snippet appears. Returns a list of HTML
   /// strings.
   List<String> get locationHtmlLines {
-    var result = ["<em>${file.nicePath}</em>"];
+    var result = ['<em>${file.nicePath}</em>'];
 
     var html = _location!.toHtml(precedingLocation, removed);
     if (html != null) result.add(html);
 
     if (removed.isNotEmpty && added.isNotEmpty) {
-      result.add("replace ${removed.length} line${pluralize(removed)}");
+      result.add('replace ${removed.length} line${pluralize(removed)}');
     } else if (removed.isNotEmpty && added.isEmpty) {
-      result.add("remove ${removed.length} line${pluralize(removed)}");
+      result.add('remove ${removed.length} line${pluralize(removed)}');
     }
 
     if (addedComma != null) {
-      result.add("add <em>&ldquo;,&rdquo;</em> to previous line");
+      result.add('add <em>&ldquo;,&rdquo;</em> to previous line');
     }
 
     return result;
@@ -73,28 +73,29 @@ class Snippet {
   /// Describes where in the file this snippet appears.
   String get locationXml {
     var result = StringBuffer();
-    result.write("<location-file>${file.nicePath}</location-file>");
+    result.write('<location-file>${file.nicePath}</location-file>');
 
     var xml = _location!.toXml(precedingLocation!, removed);
     var changes = [
-      if (xml != null) xml,
+      ?xml,
       if (removed.isNotEmpty && added.isNotEmpty)
-        "replace ${removed.length} line${pluralize(removed)}"
+        'replace ${removed.length} line${pluralize(removed)}'
       else if (removed.isNotEmpty && added.isEmpty)
-        "remove ${removed.length} line${pluralize(removed)}",
+        'remove ${removed.length} line${pluralize(removed)}',
       if (addedComma != null)
-        "add <location-comma>&ldquo;,&rdquo;</location-comma> to previous line",
-    ].map((change) => "<location-change>$change</location-change>");
+        'add <location-comma>&ldquo;,&rdquo;</location-comma> to previous line',
+    ].map((change) => '<location-change>$change</location-change>');
 
     if (changes.isNotEmpty) {
       result.writeln();
-      result.writeAll(changes, "\n");
+      result.writeAll(changes, '\n');
     }
 
     return result.toString();
   }
 
-  String toString() => "${file.nicePath} ${tag.name}";
+  @override
+  String toString() => '${file.nicePath} ${tag.name}';
 
   /// Calculate the surrounding context information for this snippet.
   void calculateContext() {
@@ -147,13 +148,13 @@ class Snippet {
     }
 
     if (!hasCodeBefore) {
-      _location = Location(null, hasCodeAfter ? "top" : "new", null);
+      _location = Location(null, hasCodeAfter ? 'top' : 'new', null);
     }
 
     // Find line changes that just add a trailing comma.
     if (added.isNotEmpty &&
         removed.isNotEmpty &&
-        added.first == "${removed.last},") {
+        added.first == '${removed.last},') {
       _addedComma = added.first;
       added.removeAt(0);
       removed.removeLast();

@@ -1,4 +1,5 @@
 /// Utilities for printing to the terminal.
+library;
 import 'dart:io';
 
 final _cyan = _ansi('\u001b[36m');
@@ -11,19 +12,19 @@ final _yellow = _ansi('\u001b[33m');
 final _none = _ansi('\u001b[0m');
 final _resetColor = _ansi('\u001b[39m');
 
-String cyan(Object message) => "$_cyan$message$_none";
-String gray(Object message) => "$_gray$message$_none";
-String green(Object message) => "$_green$message$_resetColor";
-String magenta(Object message) => "$_magenta$message$_resetColor";
-String pink(Object message) => "$_pink$message$_resetColor";
-String red(Object message) => "$_red$message$_resetColor";
-String yellow(Object message) => "$_yellow$message$_resetColor";
+String cyan(Object message) => '$_cyan$message$_none';
+String gray(Object message) => '$_gray$message$_none';
+String green(Object message) => '$_green$message$_resetColor';
+String magenta(Object message) => '$_magenta$message$_resetColor';
+String pink(Object message) => '$_pink$message$_resetColor';
+String red(Object message) => '$_red$message$_resetColor';
+String yellow(Object message) => '$_yellow$message$_resetColor';
 
 void clearLine() {
   if (_allowAnsi) {
-    stdout.write("\u001b[2K\r");
+    stdout.write('\u001b[2K\r');
   } else {
-    print("");
+    print('');
   }
 }
 

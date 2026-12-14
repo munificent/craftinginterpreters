@@ -1,4 +1,5 @@
 /// Creates the data map and renders the Mustache templates to HTML.
+library;
 import 'dart:io';
 
 import 'package:mustache_template/mustache_template.dart';
@@ -16,25 +17,25 @@ class Mustache {
   final Map<String, Template> _templates = {};
 
   Mustache([String? templateDirectory])
-    : _templateDirectory = templateDirectory ?? p.join("asset", "mustache");
+    : _templateDirectory = templateDirectory ?? p.join('asset', 'mustache');
 
   String render(Book book, Page page, String body, {String? template}) {
     var part = page.part?.title;
 
-    var up = "Table of Contents";
+    var up = 'Table of Contents';
     if (part != null) {
       up = part;
-    } else if (page.title == "Table of Contents") {
-      up = "Crafting Interpreters";
+    } else if (page.title == 'Table of Contents') {
+      up = 'Crafting Interpreters';
     }
 
     var previousPage = book.adjacentPage(page, -1);
     var nextPage = book.adjacentPage(page, 1);
     String? nextType;
     if (nextPage != null && nextPage.isChapter) {
-      nextType = "Chapter";
+      nextType = 'Chapter';
     } else if (nextPage != null && nextPage.isPart) {
-      nextType = "Part";
+      nextType = 'Part';
     }
 
     var chapters = <Map<String, dynamic>>[];
@@ -43,42 +44,42 @@ class Mustache {
     }
 
     var isFrontmatter = const {
-      "Acknowledgements",
-      "Dedication",
+      'Acknowledgements',
+      'Dedication',
     }.contains(page.title);
 
     var data = <String, dynamic>{
-      "is_chapter": part != null,
-      "is_part": part == null && !isFrontmatter,
-      "is_frontmatter": isFrontmatter,
-      "title": page.title,
-      "part": part,
-      "body": body,
-      "sections": _makeSections(page),
-      "chapters": chapters,
-      "design_note": page.designNote,
-      "has_design_note": page.designNote != null,
-      "has_challenges": page.hasChallenges,
-      "has_challenges_or_design_note":
+      'is_chapter': part != null,
+      'is_part': part == null && !isFrontmatter,
+      'is_frontmatter': isFrontmatter,
+      'title': page.title,
+      'part': part,
+      'body': body,
+      'sections': _makeSections(page),
+      'chapters': chapters,
+      'design_note': page.designNote,
+      'has_design_note': page.designNote != null,
+      'has_challenges': page.hasChallenges,
+      'has_challenges_or_design_note':
           page.hasChallenges || page.designNote != null,
-      "has_number": page.numberString != "",
-      "number": page.numberString,
+      'has_number': page.numberString != '',
+      'number': page.numberString,
       // Previous page.
-      "has_prev": previousPage != null,
-      "prev": previousPage?.title,
-      "prev_file": previousPage?.fileName,
+      'has_prev': previousPage != null,
+      'prev': previousPage?.title,
+      'prev_file': previousPage?.fileName,
       // Next page.
-      "has_next": nextPage != null,
-      "next": nextPage?.title,
-      "next_file": nextPage?.fileName,
-      "next_type": nextType,
-      "has_up": true, // TODO: Remove this. Seems it was always pointless.
-      "up": up,
-      "up_file": toFileName(up),
+      'has_next': nextPage != null,
+      'next': nextPage?.title,
+      'next_file': nextPage?.fileName,
+      'next_type': nextType,
+      'has_up': true, // TODO: Remove this. Seems it was always pointless.
+      'up': up,
+      'up_file': toFileName(up),
       // TODO: Only need this for contents page.
-      "part_1": _makePartData(book, 0),
-      "part_2": _makePartData(book, 1),
-      "part_3": _makePartData(book, 2),
+      'part_1': _makePartData(book, 0),
+      'part_2': _makePartData(book, 1),
+      'part_3': _makePartData(book, 2),
     };
 
     return _load(template ?? page.template).renderString(data);
@@ -87,10 +88,10 @@ class Mustache {
   Map<String, dynamic> _makePartData(Book book, int partIndex) {
     var partPage = book.parts[partIndex];
     return {
-      "title": partPage.title,
-      "number": partPage.numberString,
-      "file": partPage.fileName,
-      "chapters": _makeChapterList(partPage),
+      'title': partPage.title,
+      'number': partPage.numberString,
+      'file': partPage.fileName,
+      'chapters': _makeChapterList(partPage),
     };
   }
 
@@ -98,10 +99,10 @@ class Mustache {
     return [
       for (var chapter in part.chapters)
         {
-          "title": chapter.title,
-          "number": chapter.numberString,
-          "file": chapter.fileName,
-          "design_note": chapter.designNote?.replaceAll("'", "&rsquo;"),
+          'title': chapter.title,
+          'number': chapter.numberString,
+          'file': chapter.fileName,
+          'design_note': chapter.designNote?.replaceAll("'", '&rsquo;'),
         },
     ];
   }
@@ -111,16 +112,16 @@ class Mustache {
       for (var header in page.headers.values)
         if (!header.isSpecial && header.level == 2)
           {
-            "name": header.name,
-            "anchor": header.anchor,
-            "index": header.headerIndex,
+            'name': header.name,
+            'anchor': header.anchor,
+            'index': header.headerIndex,
           },
     ];
   }
 
   Template _load(String name) {
     return _templates.putIfAbsent(name, () {
-      var path = p.join(_templateDirectory, "$name.html");
+      var path = p.join(_templateDirectory, '$name.html');
       return Template(
         File(path).readAsStringSync(),
         name: path,

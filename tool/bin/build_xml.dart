@@ -16,7 +16,7 @@ Future<void> main(List<String> arguments) async {
   var book = Book();
   var mustache = Mustache();
 
-  await Directory(p.join("build", "xml")).create(recursive: true);
+  await Directory(p.join('build', 'xml')).create(recursive: true);
 
   for (var page in book.pages) {
     if (!page.isChapter) continue;
@@ -27,16 +27,16 @@ Future<void> main(List<String> arguments) async {
   }
 
   // Output a minimal XML file that contains all tags used in the book.
-  var allTagsPath = p.join("build", "xml", "all-tags.xml");
+  var allTagsPath = p.join('build', 'xml', 'all-tags.xml');
   File(allTagsPath)
-      .writeAsStringSync("<chapter>\n${XmlRenderer.tagFileBuffer}\n</chapter>");
+      .writeAsStringSync('<chapter>\n${XmlRenderer.tagFileBuffer}\n</chapter>');
 }
 
 void _buildPage(Book book, Mustache mustache, Page page) {
   var xml = renderMarkdown(book, page, page.lines, Format.print);
 
   // Write the output.
-  var xmlPath = p.join("build", "xml", "${page.fileName}.xml");
+  var xmlPath = p.join('build', 'xml', '${page.fileName}.xml');
   File(xmlPath).writeAsStringSync(xml);
 
   print("${term.green('-')} ${page.numberString}. ${page.title}");

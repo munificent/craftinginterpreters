@@ -6,15 +6,16 @@ import '../format.dart';
 class EllipseSyntax extends InlineSyntax {
   final Format _format;
 
-  EllipseSyntax(this._format) : super(r"\.\.\. ?", startCharacter: $dot);
+  EllipseSyntax(this._format) : super(r'\.\.\. ?', startCharacter: $dot);
 
+  @override
   bool onMatch(InlineParser parser, Match match) {
     // A Unicode ellipsis doesn't have as much space between the dots as
     // Chicago style mandates so do our own thing.
     parser.addNode(
       Text(
         _format.isPrint
-            ? "&thinsp;.&thinsp;.&thinsp;.&thinsp;"
+            ? '&thinsp;.&thinsp;.&thinsp;.&thinsp;'
             : '<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>',
       ),
     );
@@ -27,6 +28,7 @@ class ApostropheSyntax extends InlineSyntax {
 
   ApostropheSyntax(this._format) : super(r"'", startCharacter: $apostrophe);
 
+  @override
   bool onMatch(InlineParser parser, Match match) {
     var before = -1;
     if (parser.pos > 0) {
@@ -40,11 +42,11 @@ class ApostropheSyntax extends InlineSyntax {
     var isRight = _isRight(before, after);
     String quote;
     if (_format.isPrint) {
-      quote = isRight ? "#8217" : "#8216";
+      quote = isRight ? '#8217' : '#8216';
     } else {
-      quote = isRight ? "rsquo" : "lsquo";
+      quote = isRight ? 'rsquo' : 'lsquo';
     }
-    parser.addNode(Text("&$quote;"));
+    parser.addNode(Text('&$quote;'));
     return true;
   }
 
@@ -68,6 +70,7 @@ class SmartQuoteSyntax extends InlineSyntax {
 
   SmartQuoteSyntax(this._format) : super(r'"', startCharacter: $double_quote);
 
+  @override
   bool onMatch(InlineParser parser, Match match) {
     var before = -1;
     if (parser.pos > 0) {
@@ -81,12 +84,12 @@ class SmartQuoteSyntax extends InlineSyntax {
     var isRight = _isRight(before, after);
     String quote;
     if (_format.isPrint) {
-      quote = isRight ? "#8221" : "#8220";
+      quote = isRight ? '#8221' : '#8220';
     } else {
-      quote = isRight ? "rdquo" : "ldquo";
+      quote = isRight ? 'rdquo' : 'ldquo';
     }
 
-    parser.addNode(Text("&$quote;"));
+    parser.addNode(Text('&$quote;'));
     return true;
   }
 
@@ -111,8 +114,9 @@ class SmartQuoteSyntax extends InlineSyntax {
 class EmDashSyntax extends InlineSyntax {
   final Format _format;
 
-  EmDashSyntax(this._format) : super(r"\s--\s");
+  EmDashSyntax(this._format) : super(r'\s--\s');
 
+  @override
   bool onMatch(InlineParser parser, Match match) {
     parser.addNode(
       Text(_format.isPrint ? '—' : '<span class="em">&mdash;</span>'),
@@ -124,10 +128,11 @@ class EmDashSyntax extends InlineSyntax {
 /// Remove newlines in paragraphs and turn them into spaces since InDesign
 /// treats them as line breaks.
 class NewlineSyntax extends InlineSyntax {
-  NewlineSyntax() : super("\n", startCharacter: $lf);
+  NewlineSyntax() : super('\n', startCharacter: $lf);
 
+  @override
   bool onMatch(InlineParser parser, Match match) {
-    parser.addNode(Text(" "));
+    parser.addNode(Text(' '));
     return true;
   }
 }

@@ -33,10 +33,10 @@ class Page {
   String get fileName => toFileName(title);
 
   /// The path to this page's Markdown source file.
-  String get markdownPath => p.join("book", "$fileName.md");
+  String get markdownPath => p.join('book', '$fileName.md');
 
   /// The path to this page's generated HTML file.
-  String get htmlPath => p.join("site", "$fileName.html");
+  String get htmlPath => p.join('site', '$fileName.html');
 
   /// Whether this page is a chapter page, as opposed to a part.
   bool get isChapter => part != null;
@@ -49,27 +49,27 @@ class Page {
   String? get language {
     // TODO: Use if-case.
     if (isPart) return null;
-    if (part!.title == "A Tree-Walk Interpreter") return "java";
-    if (part!.title == "A Bytecode Virtual Machine") return "c";
+    if (part!.title == 'A Tree-Walk Interpreter') return 'java';
+    if (part!.title == 'A Bytecode Virtual Machine') return 'c';
     return null;
   }
 
   String get shortName {
-    var number = numberString.padLeft(2, "0");
+    var number = numberString.padLeft(2, '0');
 
-    var words = title.split(" ");
+    var words = title.split(' ');
     var word = words.first.toLowerCase();
-    if (word == "a" || word == "the") word = words[1].toLowerCase();
+    if (word == 'a' || word == 'the') word = words[1].toLowerCase();
 
-    return "chap${number}_$word";
+    return 'chap${number}_$word';
   }
 
   List<String> get lines => _ensureFile().lines;
 
   String get template {
-    if (title == "Crafting Interpreters") return "index";
-    if (title == "Table of Contents") return "contents";
-    return "page";
+    if (title == 'Crafting Interpreters') return 'index';
+    if (title == 'Table of Contents') return 'contents';
+    return 'page';
   }
 
   Map<String, Header> get headers => _ensureFile().headers;
@@ -82,8 +82,8 @@ class Page {
 
   CodeTag findCodeTag(String name) {
     // Return fake tags for the placeholders.
-    if (name == "omit") return CodeTag(this, "omit", 9998, 0, 0, false);
-    if (name == "not-yet") return CodeTag(this, "omit", 9999, 0, 0, false);
+    if (name == 'omit') return CodeTag(this, 'omit', 9998, 0, 0, false);
+    if (name == 'not-yet') return CodeTag(this, 'omit', 9999, 0, 0, false);
 
     var codeTag = _ensureFile().codeTags[name];
     if (codeTag != null) return codeTag;
@@ -91,6 +91,7 @@ class Page {
     throw ArgumentError("Could not find code tag '$name'.");
   }
 
+  @override
   String toString() => title;
 
   /// Lazily parse the Markdown file for the page.
@@ -134,14 +135,14 @@ class Header {
   bool get isChallenges {
     // Check for a subheader because there is a "Challenges" *subheader* in
     // the Introduction.
-    return name == "Challenges" && level == 2;
+    return name == 'Challenges' && level == 2;
   }
 
-  bool get isDesignNote => name.startsWith("Design Note:");
+  bool get isDesignNote => name.startsWith('Design Note:');
 
   String get anchor {
-    if (isChallenges) return "challenges";
-    if (isDesignNote) return "design-note";
+    if (isChallenges) return 'challenges';
+    if (isDesignNote) return 'design-note';
     return toFileName(name);
   }
 }

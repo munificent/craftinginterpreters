@@ -1,4 +1,6 @@
+import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
+import 'package:path/path.dart' as p;
 
 import 'code_tag.dart';
 import 'location.dart';
@@ -6,9 +8,6 @@ import 'page.dart';
 import 'snippet.dart';
 import 'source_file_parser.dart';
 import 'text.dart';
-
-import 'package:glob/glob.dart';
-import 'package:path/path.dart' as p;
 
 const _tableOfContents = {
   '': [
@@ -69,8 +68,8 @@ class Book {
     // Load the pages.
     for (var part in _tableOfContents.keys) {
       // Front- and backmatter have no names, pages, or numbers.
-      var partNumber = "";
-      inMatter = part == "" || part == "Backmatter";
+      var partNumber = '';
+      inMatter = part == '' || part == 'Backmatter';
       if (!inMatter) {
         partNumber = partIndex.roman;
         partIndex += 1;
@@ -78,20 +77,20 @@ class Book {
 
       // There is no part page for the frontmatter.
       Page? partPage;
-      if (part != "") {
+      if (part != '') {
         partPage = Page(part, null, partNumber, pages.length);
         pages.add(partPage);
         parts.add(partPage);
       }
 
       for (var chapter in _tableOfContents[part]!) {
-        var chapterNumber = "";
+        var chapterNumber = '';
         if (inMatter) {
           // Front- and backmatter chapters are specially numbered.
-          if (chapter == "Appendix I") {
-            chapterNumber = "A1";
-          } else if (chapter == "Appendix II") {
-            chapterNumber = "A2";
+          if (chapter == 'Appendix I') {
+            chapterNumber = 'A1';
+          } else if (chapter == 'Appendix II') {
+            chapterNumber = 'A2';
           }
         } else {
           chapterNumber = chapterIndex.toString();
@@ -109,8 +108,8 @@ class Book {
     }
 
     // Load the source files.
-    for (var language in ["java", "c"]) {
-      for (var file in Glob("$language/**.{c,h,java}").listSync()) {
+    for (var language in ['java', 'c']) {
+      for (var file in Glob('$language/**.{c,h,java}').listSync()) {
         var shortPath = p.relative(file.path, from: language);
         var sourceFile = SourceFileParser(this, file.path, shortPath).parse();
 
@@ -138,8 +137,8 @@ class Book {
     }
 
     for (var snippet in _snippets.values) {
-      if (snippet.tag.name == "not-yet") continue;
-      if (snippet.tag.name == "omit") continue;
+      if (snippet.tag.name == 'not-yet') continue;
+      if (snippet.tag.name == 'omit') continue;
       snippet.calculateContext();
     }
   }
@@ -194,9 +193,9 @@ class SourceFile {
 
   SourceFile(this.path);
 
-  String get language => path.endsWith("java") ? "java" : "c";
+  String get language => path.endsWith('java') ? 'java' : 'c';
 
-  String get nicePath => path.replaceAll("com/craftinginterpreters/", "");
+  String get nicePath => path.replaceAll('com/craftinginterpreters/', '');
 }
 
 /// A line of code in a [SourceFile] and the metadata for it.
@@ -225,9 +224,10 @@ class SourceLine {
     return true;
   }
 
+  @override
   String toString() {
-    var result = "${text.padRight(72)} // $start";
-    if (end != null) result += " < $end";
+    var result = '${text.padRight(72)} // $start';
+    if (end != null) result += ' < $end';
     return result;
   }
 }

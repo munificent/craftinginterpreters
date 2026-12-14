@@ -27,7 +27,7 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
     // Hackish. Always want "not-yet" to be the last tag even if it appears
     // before a real tag. That ensures we can push it for other tags that have
     // been named.
-    if (name == "not-yet") index = 9999;
+    if (name == 'not-yet') index = 9999;
 
     return CodeTag._(
       chapter,
@@ -51,10 +51,11 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
   /// Gets the name of the directory used for this tag when the code is split
   /// at this tag's snippet.
   String get directory {
-    var index = _index.toString().padLeft(2, "0");
-    return "$index-$name";
+    var index = _index.toString().padLeft(2, '0');
+    return '$index-$name';
   }
 
+  @override
   int compareTo(CodeTag other) {
     if (chapter.ordinal != other.chapter.ordinal) {
       return chapter.ordinal.compareTo(other.chapter.ordinal);
@@ -63,7 +64,8 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
     return _index.compareTo(other._index);
   }
 
-  String toString() => "Tag(${chapter.ordinal}|$_index: $chapter $name)";
+  @override
+  String toString() => 'Tag(${chapter.ordinal}|$_index: $chapter $name)';
 }
 
 /// Implements the comparison operators in terms of [compareTo()].

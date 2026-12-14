@@ -54,9 +54,9 @@ class Highlighter {
 
   String _highlight(List<String> lines, String? preClass, int indent) {
     if (!_format.isPrint) {
-      _buffer.write("<pre");
+      _buffer.write('<pre');
       if (preClass != null) _buffer.write(' class="$preClass"');
-      _buffer.write(">");
+      _buffer.write('>');
 
       // The HTML spec mandates that a leading newline after '<pre>' is ignored.
       // https://html.spec.whatwg.org/#element-restrictions
@@ -69,7 +69,7 @@ class Highlighter {
       _scanLine(line, indent);
     }
 
-    if (!_format.isPrint) _buffer.write("</pre>");
+    if (!_format.isPrint) _buffer.write('</pre>');
 
     return _buffer.toString();
   }
@@ -89,10 +89,10 @@ class Highlighter {
     // Hackish. If the line ends with `\`, then it is a multi-line macro
     // definition and we want to highlight subsequent lines like preprocessor
     // code too.
-    if (language == grammar.c && line.endsWith("\\")) _inMacro = true;
+    if (language == grammar.c && line.endsWith('\\')) _inMacro = true;
 
     if (_inMacro) {
-      writeToken("a", line);
+      writeToken('a', line);
     } else {
       scanner = StringScanner(line);
       while (!scanner.isDone) {
@@ -108,7 +108,7 @@ class Highlighter {
       }
     }
 
-    if (_inMacro && !line.endsWith("\\")) _inMacro = false;
+    if (_inMacro && !line.endsWith('\\')) _inMacro = false;
 
     _buffer.writeln();
   }
@@ -118,11 +118,11 @@ class Highlighter {
 
     if (_format.isPrint) {
       // Only highlight keywords and comments in XML.
-      var tag = {"k": "keyword", "c": "comment"}[type];
+      var tag = {'k': 'keyword', 'c': 'comment'}[type];
 
-      if (tag != null) _buffer.write("<$tag>");
+      if (tag != null) _buffer.write('<$tag>');
       writeText(text);
-      if (tag != null) _buffer.write("</$tag>");
+      if (tag != null) _buffer.write('</$tag>');
     } else {
       _buffer.write('<span class="$type">');
       writeText(text);
@@ -139,20 +139,15 @@ class Highlighter {
   void _writeChar(int char) {
     switch (char) {
       case $less_than:
-        _buffer.write("&lt;");
-        break;
+        _buffer.write('&lt;');
       case $greater_than:
-        _buffer.write("&gt;");
-        break;
+        _buffer.write('&gt;');
       case $single_quote:
-        _buffer.write("&#39;");
-        break;
+        _buffer.write('&#39;');
       case $double_quote:
-        _buffer.write("&quot;");
-        break;
+        _buffer.write('&quot;');
       case $ampersand:
-        _buffer.write("&amp;");
-        break;
+        _buffer.write('&amp;');
       default:
         _buffer.writeCharCode(char);
     }

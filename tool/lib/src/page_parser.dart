@@ -4,10 +4,10 @@ import 'code_tag.dart';
 import 'page.dart';
 import 'text.dart';
 
-final _codePattern = RegExp(r"^\^code ([-a-z0-9]+)( \(([^)]+)\))?$");
-final _headerPattern = RegExp(r"^(#{1,3}) ");
-final _beforePattern = RegExp(r"(\d+) before");
-final _afterPattern = RegExp(r"(\d+) after");
+final _codePattern = RegExp(r'^\^code ([-a-z0-9]+)( \(([^)]+)\))?$');
+final _headerPattern = RegExp(r'^(#{1,3}) ');
+final _beforePattern = RegExp(r'(\d+) before');
+final _afterPattern = RegExp(r'(\d+) after');
 
 /// Parses the contents of the Markdown file for [page] to extract its metadata,
 /// code tags, section headers, etc.
@@ -59,7 +59,7 @@ PageFile parsePage(Page page) {
 
       if (header.isChallenges) hasChallenges = true;
       if (header.isDesignNote) {
-        designNote = header.name.substring("Design Note: ".length);
+        designNote = header.name.substring('Design Note: '.length);
       }
 
       headers[line] = header;
@@ -88,8 +88,8 @@ CodeTag _createCodeTag(Page page, int index, String name, String? options) {
   var afterCount = 0;
 
   if (options != null) {
-    for (var option in options.split(", ")) {
-      if (option == "no location") {
+    for (var option in options.split(', ')) {
+      if (option == 'no location') {
         showLocation = false;
         continue;
       }

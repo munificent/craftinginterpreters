@@ -37,7 +37,7 @@ Future<void> main(List<String> arguments) async {
   _buildSass();
   _buildPages();
 
-  if (arguments.contains("--serve")) {
+  if (arguments.contains('--serve')) {
     await _runServer();
   }
 }
@@ -51,9 +51,9 @@ void _buildPages({bool skipUpToDate = false}) {
   DateTime? dependenciesModified;
   if (skipUpToDate) {
     dependenciesModified = _mostRecentlyModified([
-      "asset/mustache/*.html",
-      "c/*.{c,h}",
-      "java/**.java",
+      'asset/mustache/*.html',
+      'c/*.{c,h}',
+      'java/**.java',
     ]);
   }
 
@@ -75,9 +75,9 @@ void _buildPages({bool skipUpToDate = false}) {
   if (totalWords > 0) {
     var seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(2);
     print(
-      "Built ${term.green(proseWords.withCommas)} words and "
-      "${term.cyan(codeLines.withCommas)} lines of code "
-      "(${totalWords.withCommas} total words) in $seconds seconds",
+      'Built ${term.green(proseWords.withCommas)} words and '
+      '${term.cyan(codeLines.withCommas)} lines of code '
+      '(${totalWords.withCommas} total words) in $seconds seconds',
     );
   }
 }
@@ -96,20 +96,28 @@ List<int> _buildPage(
 
   var proseCount = 0;
   var codeLineCount = 0;
-  for (var line in page.lines) proseCount += line.wordCount;
+  for (var line in page.lines) {
+    proseCount += line.wordCount;
+  }
 
   var wordCount = proseCount;
   for (var tag in page.codeTags) {
     var snippet = book.findSnippet(tag);
     if (snippet == null) {
-      print("No snippet for $tag");
+      print('No snippet for $tag');
       continue;
     }
 
     codeLineCount += snippet.added.length;
-    for (var line in snippet.added) wordCount += line.wordCount;
-    for (var line in snippet.contextBefore) wordCount += line.wordCount;
-    for (var line in snippet.contextAfter) wordCount += line.wordCount;
+    for (var line in snippet.added) {
+      wordCount += line.wordCount;
+    }
+    for (var line in snippet.contextBefore) {
+      wordCount += line.wordCount;
+    }
+    for (var line in snippet.contextAfter) {
+      wordCount += line.wordCount;
+    }
   }
 
   var body = renderMarkdown(book, page, page.lines, Format.web);
@@ -140,13 +148,13 @@ List<int> _buildPage(
   // Write the output.
   File(page.htmlPath).writeAsStringSync(output);
 
-  var words = "$wordCount words";
-  if (codeLineCount > 0) words += ", $codeLineCount loc";
-  words = term.gray("($words)");
+  var words = '$wordCount words';
+  if (codeLineCount > 0) words += ', $codeLineCount loc';
+  words = term.gray('($words)');
 
-  var number = "";
+  var number = '';
   if (page.numberString.isNotEmpty) {
-    number = "${page.numberString}. ";
+    number = '${page.numberString}. ';
   }
 
   if (page.isChapter) {
@@ -160,13 +168,13 @@ List<int> _buildPage(
 
 /// Process each SASS file.
 void _buildSass({bool skipUpToDate = false}) {
-  var moduleModified = _mostRecentlyModified(["asset/sass/*.scss"]);
+  var moduleModified = _mostRecentlyModified(['asset/sass/*.scss']);
 
-  for (var source in Glob("asset/*.scss").listSync()) {
+  for (var source in Glob('asset/*.scss').listSync()) {
     var scssPath = p.normalize(source.path);
     var cssPath = p.join(
-      "site",
-      p.basenameWithoutExtension(source.path) + ".css",
+      'site',
+      '${p.basenameWithoutExtension(source.path)}.css',
     );
 
     if (skipUpToDate && _isUpToDate(cssPath, scssPath, moduleModified)) {
@@ -186,25 +194,25 @@ void _buildSass({bool skipUpToDate = false}) {
 Future<void> _runServer() async {
   Future<shelf.Response> handleRequest(shelf.Request request) async {
     var filePath = p.normalize(p.fromUri(request.url));
-    if (filePath == ".") filePath = "index.html";
-    var extension = p.extension(filePath).replaceAll(".", "");
+    if (filePath == '.') filePath = 'index.html';
+    var extension = p.extension(filePath).replaceAll('.', '');
 
     // Refresh files that are being requested.
-    if (extension == "html") {
+    if (extension == 'html') {
       _buildPages(skipUpToDate: true);
-    } else if (extension == "css") {
+    } else if (extension == 'css') {
       _buildSass(skipUpToDate: true);
     }
 
     try {
-      var contents = await File(p.join("site", filePath)).readAsBytes();
+      var contents = await File(p.join('site', filePath)).readAsBytes();
       return shelf.Response.ok(
         contents,
         headers: {HttpHeaders.contentTypeHeader: mimeFromExtension(extension)!},
       );
     } on FileSystemException {
       print(
-        "${term.red(request.method)} Not found: ${request.url} ($filePath)",
+        '${term.red(request.method)} Not found: ${request.url} ($filePath)',
       );
       return shelf.Response.notFound("Could not find '$filePath'.");
     }
@@ -212,8 +220,8 @@ Future<void> _runServer() async {
 
   var handler = const shelf.Pipeline().addHandler(handleRequest);
 
-  var server = await io.serve(handler, "localhost", 8000);
-  print("Serving at http://${server.address.host}:${server.port}");
+  var server = await io.serve(handler, 'localhost', 8000);
+  print('Serving at http://${server.address.host}:${server.port}');
 }
 
 /// Returns `true` if [outputPath] was generated after [inputPath] and more
