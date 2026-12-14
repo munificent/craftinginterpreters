@@ -1,5 +1,6 @@
 /// Utilities for printing to the terminal.
 library;
+
 import 'dart:io';
 
 final _cyan = _ansi('\u001b[36m');

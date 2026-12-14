@@ -1,5 +1,6 @@
 /// Creates the data map and renders the Mustache templates to HTML.
 library;
+
 import 'dart:io';
 
 import 'package:mustache_template/mustache_template.dart';
