@@ -5,6 +5,7 @@ import 'package:args/args.dart';
 import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
 import 'package:path/path.dart' as p;
+import 'package:tool/src/extensions.dart';
 
 import 'package:tool/src/term.dart' as term;
 
@@ -244,19 +245,16 @@ class Test {
       var line = lines[lineNum - 1];
 
       // Not a test file at all, so ignore it.
-      var match = _nonTestPattern.firstMatch(line);
-      if (match != null) return false;
+      if (_nonTestPattern.firstMatch(line) != null) return false;
 
-      match = _expectedOutputPattern.firstMatch(line);
-      if (match != null) {
-        _expectedOutput.add(ExpectedOutput(lineNum, match[1]!));
+      if (_expectedOutputPattern.match1(line) case var line?) {
+        _expectedOutput.add(ExpectedOutput(lineNum, line));
         _expectations++;
         continue;
       }
 
-      match = _expectedErrorPattern.firstMatch(line);
-      if (match != null) {
-        _expectedErrors.add('[$lineNum] ${match[1]}');
+      if (_expectedErrorPattern.match1(line) case var error?) {
+        _expectedErrors.add('[$lineNum] $error');
 
         // If we expect a compile error, it should exit with EX_DATAERR.
         _expectedExitCode = 65;
@@ -264,8 +262,7 @@ class Test {
         continue;
       }
 
-      match = _errorLinePattern.firstMatch(line);
-      if (match != null) {
+      if (_errorLinePattern.firstMatch(line) case var match?) {
         // The two interpreters are slightly different in terms of which
         // cascaded errors may appear after an initial compile error because
         // their panic mode recovery is a little different. To handle that,
@@ -282,10 +279,9 @@ class Test {
         continue;
       }
 
-      match = _expectedRuntimeErrorPattern.firstMatch(line);
-      if (match != null) {
+      if (_expectedRuntimeErrorPattern.match1(line) case var error?) {
         _runtimeErrorLine = lineNum;
-        _expectedRuntimeError = match[1];
+        _expectedRuntimeError = error;
         // If we expect a runtime error, it should exit with EX_SOFTWARE.
         _expectedExitCode = 70;
         _expectations++;
@@ -367,9 +363,8 @@ class Test {
     var foundErrors = <String>{};
     var unexpectedCount = 0;
     for (var line in errorLines) {
-      var match = _syntaxErrorPattern.firstMatch(line);
-      if (match != null) {
-        var error = '[${match[1]}] ${match[2]}';
+      if (_syntaxErrorPattern.match2(line) case (var errorLine, var message)) {
+        var error = '[$errorLine] $message';
         if (_expectedErrors.contains(error)) {
           foundErrors.add(error);
         } else {

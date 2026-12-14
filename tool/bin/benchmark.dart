@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:tool/src/extensions.dart';
 
 void main(List<String> arguments) {
   if (arguments.isEmpty) {
@@ -16,18 +17,18 @@ void main(List<String> arguments) {
   }
 
   if (interpreters.length > 1) {
-    runComparison(interpreters, benchmark);
+    _runComparison(interpreters, benchmark);
   } else {
-    runBenchmark(interpreters[0], benchmark);
+    _runBenchmark(interpreters[0], benchmark);
   }
 }
 
-void runBenchmark(String interpreter, String benchmark) {
+void _runBenchmark(String interpreter, String benchmark) {
   var trial = 1;
   var best = 9999.0;
 
   for (;;) {
-    var elapsed = runTrial(interpreter, benchmark);
+    var elapsed = _runTrial(interpreter, benchmark);
     if (elapsed < best) best = elapsed;
 
     var bestSeconds = best.toStringAsFixed(2);
@@ -37,7 +38,7 @@ void runBenchmark(String interpreter, String benchmark) {
 }
 
 /// Runs the benchmark once and returns the elapsed time.
-double runTrial(String interpreter, String benchmark) {
+double _runTrial(String interpreter, String benchmark) {
   var result = Process.runSync(interpreter, [
     p.join('test', 'benchmark', '$benchmark.lox'),
   ]);
@@ -50,28 +51,28 @@ double runTrial(String interpreter, String benchmark) {
   return double.parse(outLines.last);
 }
 
-void runComparison(List<String> interpreters, String benchmark) {
+void _runComparison(List<String> interpreters, String benchmark) {
   var trial = 1;
   var best = {for (var interpreter in interpreters) interpreter: 9999.0};
 
-  // TODO: Get rid of all the "!".
-
   for (;;) {
-    for (var interpreter in interpreters) {
-      var elapsed = runTrial(interpreter, benchmark);
-      if (elapsed < best[interpreter]!) best[interpreter] = elapsed;
+    // Run each interpreter and update the best time found so far.
+    for (var (interpreter, time) in best.pairs) {
+      var elapsed = _runTrial(interpreter, benchmark);
+      if (elapsed < time) best[interpreter] = elapsed;
     }
 
-    var bestTime = 999.0;
+    // Find which interpreters have the best and worst overall times.
+    var bestTime = 9999.0;
     var worstTime = 0.0;
     var bestInterpreter = '';
-    for (var interpreter in interpreters) {
-      if (best[interpreter]! < bestTime) {
-        bestTime = best[interpreter]!;
+    for (var (interpreter, time) in best.pairs) {
+      if (time < bestTime) {
+        bestTime = time;
         bestInterpreter = interpreter;
       }
-      if (best[interpreter]! > worstTime) {
-        worstTime = best[interpreter]!;
+      if (time > worstTime) {
+        worstTime = time;
       }
     }
 
@@ -80,18 +81,18 @@ void runComparison(List<String> interpreters, String benchmark) {
     var worstWork = 1.0 / worstTime;
 
     print('trial #$trial');
-    for (var interpreter in interpreters) {
+    for (var (interpreter, time) in best.pairs) {
       String suffix;
       if (interpreter == bestInterpreter) {
-        var bestWork = 1.0 / best[interpreter]!;
+        var bestWork = 1.0 / time;
         var workRatio = bestWork / worstWork;
         var faster = 100 * (workRatio - 1.0);
         suffix = '${faster.toStringAsFixed(4)}% faster';
       } else {
-        var ratio = best[interpreter]! / bestTime;
+        var ratio = time / bestTime;
         suffix = '${ratio.toStringAsFixed(4)}x time of best';
       }
-      var bestString = best[interpreter]!.toStringAsFixed(4);
+      var bestString = time.toStringAsFixed(4);
       print('  ${interpreter.padRight(30)}   best ${bestString}s  $suffix');
     }
 

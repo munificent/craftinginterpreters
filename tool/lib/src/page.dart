@@ -47,10 +47,10 @@ class Page {
   /// The code language used for this chapter page or `null` if this isn't one
   /// of the main chapter pages.
   String? get language {
-    // TODO: Use if-case.
-    if (isPart) return null;
-    if (part!.title == 'A Tree-Walk Interpreter') return 'java';
-    if (part!.title == 'A Bytecode Virtual Machine') return 'c';
+    if (part case var part?) {
+      if (part.title == 'A Tree-Walk Interpreter') return 'java';
+      if (part.title == 'A Bytecode Virtual Machine') return 'c';
+    }
     return null;
   }
 

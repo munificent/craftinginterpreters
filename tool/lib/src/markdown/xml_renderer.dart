@@ -1,4 +1,5 @@
 import 'package:markdown/markdown.dart';
+import 'package:tool/src/extensions.dart';
 
 final _imagePathPattern = RegExp(r'"([^"]+.png)"');
 
@@ -123,7 +124,7 @@ class XmlRenderer implements NodeVisitor {
 
     // Convert image tags to just their paths.
     if (text.startsWith('<img')) {
-      var imagePath = _imagePathPattern.firstMatch(text)![1]!;
+      var imagePath = _imagePathPattern.match1(text)!;
 
       // The GC chapter has a couple of tiny inline images that happen to be in
       // an unordered list. Don't create paragraphs for them.
@@ -370,7 +371,6 @@ class _Context {
   }
 
   /// Whether [parent] has [name].
-  // TODO: If-case.
   bool isIn(String name) => parent != null && parent!.has(name);
 
   /// How many levels of list nesting this context contains.

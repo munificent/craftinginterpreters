@@ -1,4 +1,5 @@
 import 'package:markdown/markdown.dart';
+import 'package:tool/src/extensions.dart';
 
 import '../book.dart';
 import '../code_tag.dart';
@@ -29,8 +30,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
     parser.advance();
 
     while (!parser.isDone) {
-      var match = pattern.firstMatch(parser.current.content);
-      if (match == null) {
+      if (pattern.firstMatch(parser.current.content) == null) {
         childLines.add(parser.current);
         parser.advance();
       } else {
@@ -45,9 +45,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
   @override
   Node parse(BlockParser parser) {
     // Get the syntax identifier, if there is one.
-    var match = pattern.firstMatch(parser.current.content)!;
-    var indent = match[1]!.length;
-    var language = match[2]!;
+    var (indent, language) = pattern.match2(parser.current.content)!;
 
     var childLines = parseChildLines(parser);
 
@@ -70,8 +68,8 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 
       for (var line in childLines) {
         // Strip off any leading indentation.
-        if (line!.content.length > indent) {
-          line = Line(line.content.substring(indent));
+        if (line!.content.length > indent.length) {
+          line = Line(line.content.substring(indent.length));
         }
         checkLineLength(line.content);
 
@@ -93,7 +91,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
         language,
         childLines.map((line) => line!.content).toList(),
         _format,
-        indent: indent,
+        indent: indent.length,
       );
     }
 
@@ -135,8 +133,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
 
   @override
   Node parse(BlockParser parser) {
-    var match = pattern.firstMatch(parser.current.content)!;
-    var name = match[1]!;
+    var name = pattern.match1(parser.current.content)!;
     parser.advance();
 
     var codeTag = _page.findCodeTag(name);
@@ -174,11 +171,10 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
     );
   }
 
-  // TODO: If-case.
-  if (snippet.addedComma != null) {
+  if (snippet.addedComma case var addedComma?) {
     var commaLine = formatCode(
       snippet.file.language,
-      [snippet.addedComma!],
+      [addedComma],
       format,
       preClass: 'insert-before',
     );

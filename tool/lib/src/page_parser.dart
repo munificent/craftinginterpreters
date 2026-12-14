@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:tool/src/extensions.dart';
+
 import 'code_tag.dart';
 import 'page.dart';
 import 'text.dart';
@@ -24,8 +26,7 @@ PageFile parsePage(Page page) {
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
 
-    var match = _codePattern.firstMatch(line);
-    if (match != null) {
+    if (_codePattern.firstMatch(line) case var match?) {
       var codeTag = _createCodeTag(
         page,
         codeTagsByName.length,
@@ -36,10 +37,8 @@ PageFile parsePage(Page page) {
       continue;
     }
 
-    match = _headerPattern.firstMatch(line);
-    if (match != null) {
+    if (_headerPattern.match1(line) case var headerType?) {
       // Keep track of the headers so we can add section navigation for them.
-      var headerType = match[1]!;
       var level = headerType.length;
       var name = line.substring(level).trim().pretty;
 
@@ -94,17 +93,13 @@ CodeTag _createCodeTag(Page page, int index, String name, String? options) {
         continue;
       }
 
-      // TODO: If-case.
-      var match = _beforePattern.firstMatch(option);
-      if (match != null) {
-        beforeCount = int.parse(match[1]!);
+      if (_beforePattern.match1(option) case var count?) {
+        beforeCount = int.parse(count);
         continue;
       }
 
-      // TODO: If-case.
-      match = _afterPattern.firstMatch(option);
-      if (match != null) {
-        afterCount = int.parse(match[1]!);
+      if (_afterPattern.match1(option) case var count?) {
+        afterCount = int.parse(count);
         continue;
       }
 

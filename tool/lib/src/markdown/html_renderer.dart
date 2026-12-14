@@ -92,11 +92,10 @@ class HtmlRenderer implements NodeVisitor {
   void visitElementAfter(Element element) {
     assert(identical(_elementStack.last, element));
 
-    // TODO: If-case.
-    if (element.children != null &&
-        element.children!.isNotEmpty &&
-        _blockTags.contains(_lastVisitedTag) &&
-        _blockTags.contains(element.tag)) {
+    if (element.children case var children?
+        when children.isNotEmpty &&
+            _blockTags.contains(_lastVisitedTag) &&
+            _blockTags.contains(element.tag)) {
       _buffer.writeln();
     } else if (element.tag == 'blockquote') {
       _buffer.writeln();

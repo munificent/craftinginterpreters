@@ -122,11 +122,10 @@ class Book {
           );
           snippet.addLine(lineIndex, line);
 
-          // TODO: If-case.
-          if (line.end != null) {
+          if (line.end case var end?) {
             var endSnippet = _snippets.putIfAbsent(
-              line.end!,
-              () => Snippet(sourceFile, line.end!),
+              end,
+              () => Snippet(sourceFile, end),
             );
             endSnippet.removeLine(lineIndex, line);
           }
@@ -206,7 +205,7 @@ class SourceLine {
   /// The first snippet where this line appears in the book.
   final CodeTag start;
 
-  /// The last snippet where this line is removed, or null if the line reaches
+  /// The last snippet where this line is removed, or `null` if the line reaches
   /// the end of the book.
   final CodeTag? end;
 
@@ -218,8 +217,7 @@ class SourceLine {
     if (tag < start) return false;
 
     // If we are past the snippet where it is removed.
-    // TODO: If-case.
-    if (end != null && tag >= end!) return false;
+    if (end case var end? when tag >= end) return false;
 
     return true;
   }

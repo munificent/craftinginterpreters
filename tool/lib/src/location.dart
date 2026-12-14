@@ -52,58 +52,62 @@ class Location {
   /// Generates a string of HTML that describes a snippet at this location,
   /// when following the [preceding] location.
   String? toHtml(Location? preceding, List<String> removed) {
-    if (kind == 'new') return 'create new file';
-    if (kind == 'top') return 'add to top of file';
-
     // Note: The order of these is highly significant.
-    // TODO: Use if-case.
-    if (kind == 'class' && parent?.kind == 'class') {
-      return 'nest inside class <em>${parent!.name}</em>';
-    }
+    switch (parent) {
+      case _ when kind == 'new':
+        return 'create new file';
 
-    if (isFunction && preceding == this) {
+      case _ when kind == 'top':
+        return 'add to top of file';
+
+      case var parent? when kind == 'class' && parent.kind == 'class':
+        return 'nest inside class <em>${parent.name}</em>';
+
       //  Hack. There's one place where we add a new overload and that shouldn't
       //  be treated as in the same function. But we can't always look at the
       //  signature because there's another place where a change signature would
       //  confuse the build script. So just check for the one-off case here.
-      if (name == 'resolve' && signature == 'Expr expr') {
+      case _
+          when isFunction &&
+              preceding == this &&
+              name == 'resolve' &&
+              signature == 'Expr expr':
         return 'add after <em>${preceding!.name}</em>(${preceding.signature})';
-      }
 
       // We're still inside a function.
-      return 'in <em>$name</em>()';
-    }
+      case _ when isFunction && preceding == this:
+        return 'in <em>$name</em>()';
 
-    if (isFunction && removed.isNotEmpty) {
       // Hack. We don't appear to be in the middle of a function, but we are
       // replacing lines, so assume we're replacing the entire function.
-      return '$kind <em>$name</em>()';
-    }
+      case _ when isFunction && removed.isNotEmpty:
+        return '$kind <em>$name</em>()';
 
-    if (parent == preceding && !preceding!.isFile) {
+      case _ when preceding == null:
+        return null;
+
       // We're nested inside a type.
-      return 'in ${preceding.kind} <em>${preceding.name}</em>';
-    }
+      case _ when parent == preceding && !preceding.isFile:
+        return 'in ${preceding.kind} <em>${preceding.name}</em>';
 
-    if (preceding == this && !isFile) {
       // We're still inside a type.
-      return 'in $kind <em>$name</em>';
-    }
+      case _ when preceding == this && !isFile:
+        return 'in $kind <em>$name</em>';
 
-    if (preceding!.isFunction) {
       // We aren't inside a function, but we do know the preceding one.
-      return 'add after <em>${preceding.name}</em>()';
-    }
+      case _ when preceding.isFunction:
+        return 'add after <em>${preceding.name}</em>()';
 
-    if (!preceding.isFile) {
       // We aren't inside any function, but we do know what we follow.
-      return 'add after ${preceding.kind} <em>${preceding.name}</em>';
-    }
+      case _ when !preceding.isFile:
+        return 'add after ${preceding.kind} <em>${preceding.name}</em>';
 
-    // If we get here, there isn't a useful location to show. The snippet will
-    // have enough surrounding context to make it clear. This is usually stuff
-    // like imports or includes near the top of the file.
-    return null;
+      // If we get here, there isn't a useful location to show. The snippet will
+      // have enough surrounding context to make it clear. This is usually stuff
+      // like imports or includes near the top of the file.
+      default:
+        return null;
+    }
   }
 
   /// Generates a string of InDesign XML that describes a snippet at this
@@ -112,66 +116,65 @@ class Location {
   /// This is similar to [toHtml] but uses different tags and places the
   /// signatures inside the tags instead of outside.
   String? toXml(Location preceding, List<String> removed) {
-    if (kind == 'new') return 'create new file';
-    if (kind == 'top') return 'add to top of file';
-
     // Note: The order of these is highly significant.
-    // TODO: Use if-case.
-    if (kind == 'class' && parent?.kind == 'class') {
-      return 'nest inside class <location-type>${parent!.name}</location-type>';
-    }
+    switch (parent) {
+      case _ when kind == 'new':
+        return 'create new file';
+      case _ when kind == 'top':
+        return 'add to top of file';
 
-    if (isFunction && preceding == this) {
+      case var parent? when kind == 'class' && parent.kind == 'class':
+        return 'nest inside class '
+            '<location-type>${parent.name}</location-type>';
+
       //  Hack. There's one place where we add a new overload and that shouldn't
       //  be treated as in the same function. But we can't always look at the
       //  signature because there's another place where a change signature would
       //  confuse the build script. So just check for the one-off case here.
-      if (name == 'resolve' && signature == 'Expr expr') {
+      case _
+          when isFunction &&
+              preceding == this &&
+              name == 'resolve' &&
+              signature == 'Expr expr':
         return 'add after <location-fn>${preceding.name}'
             '(${preceding.signature})</location-fn>';
-      }
 
       // We're still inside a function.
-      return 'in <location-fn>$name()</location-fn>';
-    }
+      case _ when isFunction && preceding == this:
+        return 'in <location-fn>$name()</location-fn>';
 
-    if (isFunction && removed.isNotEmpty) {
       // Hack. We don't appear to be in the middle of a function, but we are
       // replacing lines, so assume we're replacing the entire function.
-      return '$kind <location-fn>$name()</location-fn>';
-    }
+      case _ when isFunction && removed.isNotEmpty:
+        return '$kind <location-fn>$name()</location-fn>';
 
-    if (parent == preceding && !preceding.isFile) {
       // We're nested inside a type.
-      return 'in ${preceding.kind} '
-          '<location-type>${preceding.name}</location-type>';
-    }
+      case _ when parent == preceding && !preceding.isFile:
+        return 'in ${preceding.kind} '
+            '<location-type>${preceding.name}</location-type>';
 
-    if (preceding == this && !isFile) {
       // We're still inside a type.
-      return 'in $kind <location-type>$name</location-type>';
-    }
+      case _ when preceding == this && !isFile:
+        return 'in $kind <location-type>$name</location-type>';
 
-    if (preceding.isFunction) {
       // We aren't inside a function, but we do know the preceding one.
-      return 'add after <location-fn>${preceding.name}()</location-fn>';
-    }
+      case _ when preceding.isFunction:
+        return 'add after <location-fn>${preceding.name}()</location-fn>';
 
-    if (!preceding.isFile) {
       // We aren't inside any function, but we do know what we follow.
-      if (preceding.isFunction) {
+      case _ when !preceding.isFile && preceding.isFunction:
         return 'add after ${preceding.kind} '
             '<location-fn>${preceding.name}()</location-fn>';
-      } else {
+      case _ when !preceding.isFile:
         return 'add after ${preceding.kind} '
             '<location-type>${preceding.name}</location-type>';
-      }
-    }
 
-    // If we get here, there isn't a useful location to show. The snippet will
-    // have enough surrounding context to make it clear. This is usually stuff
-    // like imports or includes near the top of the file.
-    return null;
+      // If we get here, there isn't a useful location to show. The snippet will
+      // have enough surrounding context to make it clear. This is usually stuff
+      // like imports or includes near the top of the file.
+      default:
+        return null;
+    }
   }
 
   @override

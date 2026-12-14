@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:tool/src/extensions.dart';
+
 import 'book.dart';
 import 'code_tag.dart';
 import 'location.dart';
@@ -20,7 +22,7 @@ final _functionPattern = RegExp(r'(\w+)>*\*? (\w+)\(([^)]*)');
 final _variablePattern = RegExp(r'^\w+\*? (\w+)(;| = )');
 final _structPattern = RegExp(r'^struct (\w+)? {$');
 final _typePattern = RegExp(
-  r'(public )?(abstract )?(class|enum|interface) ([A-Z]\w+)',
+  r'(?:public )?(?:abstract )?(class|enum|interface) ([A-Z]\w+)',
 );
 final _namedTypedefPattern = RegExp(r'^typedef (enum|struct|union) (\w+) {$');
 final _unnamedTypedefPattern = RegExp(r'^typedef (enum|struct|union) {$');
@@ -114,80 +116,50 @@ class SourceFileParser {
   /// Keep track of the current location where the parser is in the source file.
   void _updateLocationBefore(String line, int lineIndex) {
     // See if we reached a new function or method declaration.
-    var match = _functionPattern.firstMatch(line);
-    if (match != null &&
-        !line.contains('#define') &&
-        !_keywords.contains(match[1])) {
-      // Hack. Don't get caught by comments or string literals.
-      if (!line.contains('//') && !line.contains('"')) {
-        var isFunctionDeclaration = line.endsWith(';');
+    if (_functionPattern.match3(line) case (var kind, var name, var signature)
+        when !line.contains('#define') &&
+            !_keywords.contains(kind) &&
+            // Hack. Don't get caught by comments or string literals.
+            !line.contains('//') &&
+            !line.contains('"')) {
+      var isFunctionDeclaration = line.endsWith(';');
 
-        // Hack: Handle multi-line declarations.
-        if (line.endsWith(',') && _lines[lineIndex + 1].endsWith(';')) {
-          isFunctionDeclaration = true;
-        }
-
-        _location = Location(
-          _location,
-          _file.language == 'java' ? 'method' : 'function',
-          match[2],
-          signature: match[3],
-          isFunctionDeclaration: isFunctionDeclaration,
-        );
-        return;
+      // Hack: Handle multi-line declarations.
+      if (line.endsWith(',') && _lines[lineIndex + 1].endsWith(';')) {
+        isFunctionDeclaration = true;
       }
-    }
 
-    match = _constructorPattern.firstMatch(line);
-    if (match != null) {
-      _location = Location(_location, 'constructor', match[1]);
-      return;
-    }
-
-    // TODO: Search for all "match != null" and change to if-case.
-    match = _typePattern.firstMatch(line);
-    if (match != null) {
+      _location = Location(
+        _location,
+        _file.language == 'java' ? 'method' : 'function',
+        name,
+        signature: signature,
+        isFunctionDeclaration: isFunctionDeclaration,
+      );
+    } else if (_constructorPattern.match1(line) case var name?) {
+      _location = Location(_location, 'constructor', name);
+    } else if (_typePattern.match2(line) case (var kind, var name)) {
       // Hack. Don't get caught by comments or string literals.
       if (!line.contains('//') && !line.contains('"')) {
-        var kind = match[3]!;
-        var name = match[4]!;
         _location = Location(_location, kind, name);
       }
-      return;
-    }
-
-    match = _structPattern.firstMatch(line);
-    if (match != null) {
-      _location = Location(_location, 'struct', match[1]!);
-      return;
-    }
-
-    match = _namedTypedefPattern.firstMatch(line);
-    if (match != null) {
-      _location = Location(_location, match[1]!, match[2]!);
-      return;
-    }
-
-    match = _unnamedTypedefPattern.firstMatch(line);
-    if (match != null) {
+    } else if (_structPattern.match1(line) case var name?) {
+      _location = Location(_location, 'struct', name);
+    } else if (_namedTypedefPattern.match2(line) case (var kind, var name)) {
+      _location = Location(_location, kind, name);
+    } else if (_unnamedTypedefPattern.match1(line) case var kind?) {
       // We don't know the name of the typedef yet.
-      _location = Location(_location, match[1]!, null);
+      _location = Location(_location, kind, null);
       _unnamedTypedef = _location;
-      return;
-    }
-
-    match = _variablePattern.firstMatch(line);
-    if (match != null) {
-      _location = Location(_location, 'variable', match[1]);
-      return;
+    } else if (_variablePattern.match1(line) case var name?) {
+      _location = Location(_location, 'variable', name);
     }
   }
 
   void _updateLocationAfter(String line) {
-    var match = _typedefNamePattern.firstMatch(line);
-    if (match != null) {
+    if (_typedefNamePattern.match1(line) case var name?) {
       // Now we know the typedef name.
-      _unnamedTypedef?.name = match[1]!;
+      _unnamedTypedef?.name = name;
       _unnamedTypedef = null;
       _location = _location.parent!;
     }
@@ -222,21 +194,24 @@ class SourceFileParser {
   ///
   /// Returns `true` if the line contained a snippet annotation.
   bool _updateState(String line) {
-    var match = _blockPattern.firstMatch(line);
-    if (match != null) {
+    if (_blockPattern.match4(line) case (
+      var startChapter,
+      var startName,
+      var endChapter,
+      var endName,
+    )) {
       _push(
-        startChapter: _book.findChapter(match[1]!),
-        startName: match[2]!,
-        endChapter: _book.findChapter(match[3]!),
-        endName: match[4]!,
+        startChapter: _book.findChapter(startChapter),
+        startName: startName,
+        endChapter: _book.findChapter(endChapter),
+        endName: endName,
       );
       _locationBeforeBlock = _location;
       return true;
     }
 
-    match = _blockSnippetPattern.firstMatch(line);
-    if (match != null) {
-      _push(endChapter: _currentState.start.chapter, endName: match[1]!);
+    if (_blockSnippetPattern.match1(line) case var endName?) {
+      _push(endChapter: _currentState.start.chapter, endName: endName);
       _locationBeforeBlock = _location;
       return true;
     }
@@ -247,9 +222,7 @@ class SourceFileParser {
       return true;
     }
 
-    match = _beginSnippetPattern.firstMatch(line);
-    if (match != null) {
-      var name = match[1]!;
+    if (_beginSnippetPattern.match1(line) case var name?) {
       //        var tag = source_code.find_snippet_tag(state.start.chapter, name);
       //        if tag < state.start:
       //          error("Can't push earlier snippet {} from {}.".format(name, state.start.name))
@@ -259,8 +232,7 @@ class SourceFileParser {
       return true;
     }
 
-    match = _endSnippetPattern.firstMatch(line);
-    if (match != null) {
+    if (_endSnippetPattern.firstMatch(line) != null) {
       //      var name = match[1];
       //        if name != state.start.name:
       //          error("Expecting to pop {} but got {}.".format(state.start.name, name))
@@ -270,11 +242,8 @@ class SourceFileParser {
       return true;
     }
 
-    match = _beginChapterPattern.firstMatch(line);
-    if (match != null) {
-      var chapter = _book.findChapter(match[1]!);
-      var name = match[2]!;
-
+    if (_beginChapterPattern.match2(line) case (var chapterName, var name)) {
+      var chapter = _book.findChapter(chapterName);
       //        if state.start != None:
       //          old_chapter = book.chapter_number(state.start.chapter)
       //          new_chapter = book.chapter_number(chapter)
@@ -290,8 +259,7 @@ class SourceFileParser {
       return true;
     }
 
-    match = _endChapterPattern.firstMatch(line);
-    if (match != null) {
+    if (_endChapterPattern.firstMatch(line) != null) {
       //      var chapter = match[1];
       //      var name = match[2];
       //        if chapter != state.start.chapter or name != state.start.name:
