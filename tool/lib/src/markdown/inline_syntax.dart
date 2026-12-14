@@ -11,9 +11,13 @@ class EllipseSyntax extends InlineSyntax {
   bool onMatch(InlineParser parser, Match match) {
     // A Unicode ellipsis doesn't have as much space between the dots as
     // Chicago style mandates so do our own thing.
-    parser.addNode(Text(_format.isPrint
-        ? "&thinsp;.&thinsp;.&thinsp;.&thinsp;"
-        : '<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>'));
+    parser.addNode(
+      Text(
+        _format.isPrint
+            ? "&thinsp;.&thinsp;.&thinsp;.&thinsp;"
+            : '<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>',
+      ),
+    );
     return true;
   }
 }
@@ -111,7 +115,8 @@ class EmDashSyntax extends InlineSyntax {
 
   bool onMatch(InlineParser parser, Match match) {
     parser.addNode(
-        Text(_format.isPrint ? '—' : '<span class="em">&mdash;</span>'));
+      Text(_format.isPrint ? '—' : '<span class="em">&mdash;</span>'),
+    );
     return true;
   }
 }

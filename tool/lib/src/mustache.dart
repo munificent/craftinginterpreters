@@ -15,10 +15,10 @@ class Mustache {
 
   final Map<String, Template> _templates = {};
 
-  Mustache([String templateDirectory])
-      : _templateDirectory = templateDirectory ?? p.join("asset", "mustache");
+  Mustache([String? templateDirectory])
+    : _templateDirectory = templateDirectory ?? p.join("asset", "mustache");
 
-  String render(Book book, Page page, String body, {String template}) {
+  String render(Book book, Page page, String body, {String? template}) {
     var part = page.part?.title;
 
     var up = "Table of Contents";
@@ -30,14 +30,14 @@ class Mustache {
 
     var previousPage = book.adjacentPage(page, -1);
     var nextPage = book.adjacentPage(page, 1);
-    String nextType;
+    String? nextType;
     if (nextPage != null && nextPage.isChapter) {
       nextType = "Chapter";
     } else if (nextPage != null && nextPage.isPart) {
       nextType = "Part";
     }
 
-    List<Map<String, dynamic>> chapters;
+    var chapters = <Map<String, dynamic>>[];
     if (page.isPart) {
       chapters = _makeChapterList(page);
     }
@@ -49,7 +49,7 @@ class Mustache {
 
     var data = <String, dynamic>{
       "is_chapter": part != null,
-      "is_part": part == null && page.title != null && !isFrontmatter,
+      "is_part": part == null && !isFrontmatter,
       "is_frontmatter": isFrontmatter,
       "title": page.title,
       "part": part,
@@ -72,9 +72,9 @@ class Mustache {
       "next": nextPage?.title,
       "next_file": nextPage?.fileName,
       "next_type": nextType,
-      "has_up": up != null,
+      "has_up": true, // TODO: Remove this. Seems it was always pointless.
       "up": up,
-      "up_file": up != null ? toFileName(up) : null,
+      "up_file": toFileName(up),
       // TODO: Only need this for contents page.
       "part_1": _makePartData(book, 0),
       "part_2": _makePartData(book, 1),
@@ -86,47 +86,46 @@ class Mustache {
 
   Map<String, dynamic> _makePartData(Book book, int partIndex) {
     var partPage = book.parts[partIndex];
-    return <String, dynamic>{
+    return {
       "title": partPage.title,
       "number": partPage.numberString,
       "file": partPage.fileName,
-      "chapters": _makeChapterList(partPage)
+      "chapters": _makeChapterList(partPage),
     };
   }
 
   List<Map<String, dynamic>> _makeChapterList(Page part) {
     return [
       for (var chapter in part.chapters)
-        <String, dynamic>{
+        {
           "title": chapter.title,
           "number": chapter.numberString,
           "file": chapter.fileName,
           "design_note": chapter.designNote?.replaceAll("'", "&rsquo;"),
-        }
+        },
     ];
   }
 
   List<Map<String, dynamic>> _makeSections(Page page) {
-    var sections = <Map<String, dynamic>>[];
-
-    for (var header in page.headers.values) {
-      if (!header.isSpecial && header.level == 2) {
-        sections.add(<String, dynamic>{
-          "name": header.name,
-          "anchor": header.anchor,
-          "index": header.headerIndex
-        });
-      }
-    }
-
-    return sections;
+    return <Map<String, dynamic>>[
+      for (var header in page.headers.values)
+        if (!header.isSpecial && header.level == 2)
+          {
+            "name": header.name,
+            "anchor": header.anchor,
+            "index": header.headerIndex,
+          },
+    ];
   }
 
   Template _load(String name) {
     return _templates.putIfAbsent(name, () {
       var path = p.join(_templateDirectory, "$name.html");
-      return Template(File(path).readAsStringSync(),
-          name: path, partialResolver: _load);
+      return Template(
+        File(path).readAsStringSync(),
+        name: path,
+        partialResolver: _load,
+      );
     });
   }
 }

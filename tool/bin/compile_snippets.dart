@@ -47,7 +47,7 @@ var _chapterTags = <String, List<String>>{
     "precedence-body",
     "infix",
     "define-debug-print-code",
-    "dump-chunk"
+    "dump-chunk",
   ],
   "Types of Values": [
     "op-arithmetic",
@@ -119,7 +119,7 @@ var _chapterTags = <String, List<String>>{
     "return-from-script",
     "print-native",
     "define-native",
-    "vm-include-time"
+    "vm-include-time",
   ],
   "Closures": [
     "obj-closure",
@@ -304,7 +304,7 @@ Future<void> main(List<String> arguments) async {
     var chapter = book.findChapter(chapterName);
 
     var tags = chapter.codeTags;
-    var tagNames = _chapterTags[chapterName];
+    var tagNames = _chapterTags[chapterName]!;
     if (tagNames.isNotEmpty) {
       tags = tagNames.map((name) => book.findTag(chapter, name));
     } else {
@@ -312,8 +312,9 @@ Future<void> main(List<String> arguments) async {
     }
 
     for (var tag in tags) {
-      futures
-          .add(pool.withResource(() => _compileChapterTag(book, chapter, tag)));
+      futures.add(
+        pool.withResource(() => _compileChapterTag(book, chapter, tag)),
+      );
     }
   }
 
@@ -335,7 +336,7 @@ Future<void> _compileChapterTag(Book book, Page chapter, CodeTag tag) async {
     "NAME=$buildName",
     "MODE=release",
     "SOURCE_DIR=$sourceDir",
-    "SNIPPET=true"
+    "SNIPPET=true",
   ];
 
   var result = await Process.run("make", makeArguments);

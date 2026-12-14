@@ -20,7 +20,7 @@ class BookHeaderSyntax extends BlockSyntax {
   BookHeaderSyntax(this._page, this._format);
 
   Node parse(BlockParser parser) {
-    var header = _page.headers[parser.current];
+    var header = _page.headers[parser.current.content]!;
     parser.advance();
 
     if (_format.isPrint) {
@@ -37,7 +37,7 @@ class BookHeaderSyntax extends BlockSyntax {
 
     var link = Element("a", [
       if (!header.isSpecial) Element("small", [Text(number)]),
-      UnparsedContent(header.name)
+      UnparsedContent(header.name),
     ]);
     link.attributes["href"] = "#${header.anchor}";
     link.attributes["id"] = header.anchor;

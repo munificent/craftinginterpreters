@@ -12,8 +12,13 @@ const _maxLineLength = 67;
 /// syntax highlighting.
 ///
 /// Wraps the result in a <pre> tag with the given [preClass].
-String formatCode(String language, List<String> lines, Format format,
-    {String preClass, int indent = 0}) {
+String formatCode(
+  String language,
+  List<String> lines,
+  Format format, {
+  String? preClass,
+  int indent = 0,
+}) {
   return Highlighter(language, format)._highlight(lines, preClass, indent);
 }
 
@@ -26,24 +31,28 @@ void checkLineLength(String line) {
 
   if (line.length <= _maxLineLength) return;
 
-  print(line.substring(0, _maxLineLength) +
-      term.red(line.substring(_maxLineLength)));
+  print(
+    line.substring(0, _maxLineLength) +
+        term.red(line.substring(_maxLineLength)),
+  );
 }
 
 class Highlighter {
   final Format _format;
   final StringBuffer _buffer = StringBuffer();
-  StringScanner scanner;
+  // TODO: Late is gross here.
+  late StringScanner scanner;
   final Language language;
 
   /// Whether we are in a multi-line macro started on a previous line.
   bool _inMacro = false;
 
   Highlighter(String language, this._format)
-      : language = grammar.languages[language] ??
-            (throw "Unknown language '$language'.");
+    : language =
+          grammar.languages[language] ??
+          (throw "Unknown language '$language'.");
 
-  String _highlight(List<String> lines, String preClass, int indent) {
+  String _highlight(List<String> lines, String? preClass, int indent) {
     if (!_format.isPrint) {
       _buffer.write("<pre");
       if (preClass != null) _buffer.write(' class="$preClass"');
@@ -104,8 +113,8 @@ class Highlighter {
     _buffer.writeln();
   }
 
-  void writeToken(String type, [String text]) {
-    text ??= scanner.lastMatch[0];
+  void writeToken(String type, [String? text]) {
+    text ??= scanner.lastMatch![0]!;
 
     if (_format.isPrint) {
       // Only highlight keywords and comments in XML.

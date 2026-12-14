@@ -134,7 +134,8 @@ an inner function, <code>closure()</code> that captures that variable. Then <cod
 returns a reference to that function. Since the closure <span
 name="flying">escapes</span> while holding on to the local variable, <code>local</code> must
 outlive the function call where it was created.</p>
-<aside name="flying"><img src="image/closures/flying.png" class="above" alt="A local variable flying away from the stack."/>
+<aside name="flying">
+<img src="image/closures/flying.png" class="above" alt="A local variable flying away from the stack."/>
 <p>Oh no, it&rsquo;s escaping!</p>
 </aside>
 <p>We could solve this problem by dynamically allocating memory for all local
@@ -212,7 +213,8 @@ function along with runtime state for the variables the function closes over.</p
 <p>The Lua implementation refers to the raw function object containing the bytecode
 as a &ldquo;prototype&rdquo;, which is a great word to describe this, except that word also
 gets overloaded to refer to <a href="https://en.wikipedia.org/wiki/Prototype-based_programming">prototypal inheritance</a>.</p>
-</aside><img src="image/closures/obj-closure.png" alt="An ObjClosure with a reference to an ObjFunction."/>
+</aside>
+<img src="image/closures/obj-closure.png" alt="An ObjClosure with a reference to an ObjFunction."/>
 <p>We&rsquo;ll wrap every function in an ObjClosure, even if the function doesn&rsquo;t
 actually close over and capture any surrounding local variables. This is a
 little wasteful, but it simplifies the VM because we can always assume that the
@@ -838,8 +840,8 @@ declared<span class="em">&mdash;</span>returns and pops all of its variables off
 <em>declaration</em> of <code>inner()</code> executes. So, at the point in time that we create the
 closure for <code>inner()</code>, <code>x</code> is already off the stack.</p>
 <p>Here, I traced out the execution flow for you:</p><img src="image/closures/execution-flow.png" alt="Tracing through the previous example program."/>
-<p>See how <code>x</code> is popped &#9312; before it is captured &#9313; and then later
-accessed &#9314;? We really have two problems:</p>
+<p>See how <code>x</code> is popped ① before it is captured ② and then later
+accessed ③? We really have two problems:</p>
 <ol>
 <li>
 <p>We need to resolve local variables that are declared in surrounding
@@ -1742,7 +1744,8 @@ variable moves from the stack to the <code>closed</code> field, we simply update
 <code>location</code> to the address of the ObjUpvalue&rsquo;s <em>own</em> <code>closed</code> field.</p>
 <aside name="cool">
 <p>I&rsquo;m not praising myself here. This is all the Lua dev team&rsquo;s innovation.</p>
-</aside><img src="image/closures/closing.png" alt="Moving a value from the stack to the upvalue's 'closed' field and then pointing the 'value' field to it."/>
+</aside>
+<img src="image/closures/closing.png" alt="Moving a value from the stack to the upvalue's 'closed' field and then pointing the 'value' field to it."/>
 <p>We don&rsquo;t need to change how <code>OP_GET_UPVALUE</code> and <code>OP_SET_UPVALUE</code> are
 interpreted at all. That keeps them simple, which in turn keeps them fast. We do
 need to add the new field to ObjUpvalue, though.</p>

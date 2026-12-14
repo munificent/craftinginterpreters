@@ -19,64 +19,69 @@ class HtmlRenderer implements NodeVisitor {
     "ul",
   };
 
-  StringBuffer buffer;
+  // TODO: Make private.
+  final StringBuffer _buffer = StringBuffer();
 
   final _elementStack = <Element>[];
-  String _lastVisitedTag;
+  String? _lastVisitedTag;
 
   String render(List<Node> nodes) {
-    buffer = StringBuffer();
-
     for (final node in nodes) {
       node.accept(this);
     }
 
-    buffer.writeln();
+    _buffer.writeln();
 
-    return buffer.toString();
+    return _buffer.toString();
   }
 
   void visitText(Text text) {
     var content = text.text;
+    var trimmed = content.trimLeft();
 
     // Put a newline before inline HTML markup for block-level tags.
-    if (content.startsWith("<aside") ||
-        content.startsWith("</aside") ||
-        content.startsWith("<div") ||
-        content.startsWith("</div")) {
-      buffer.writeln();
+    if (trimmed.startsWith("<aside") ||
+        trimmed.startsWith("</aside") ||
+        trimmed.startsWith("<div") ||
+        trimmed.startsWith("</div")) {
+      _buffer.writeln();
+      content = content.trimLeft();
     }
 
     if (const ['p', 'li'].contains(_lastVisitedTag)) {
       content = content.trimLeft();
     }
-    buffer.write(content);
+    _buffer.write(content);
+
+    if (_buffer.toString().endsWith('somewhere.</p><aside name="dead">')) {
+      print('!');
+    }
 
     _lastVisitedTag = null;
   }
 
   bool visitElementBefore(Element element) {
     // Separate block-level elements with newlines.
-    if (buffer.isNotEmpty && _blockTags.contains(element.tag)) {
-      buffer.writeln();
+    if (_buffer.isNotEmpty && _blockTags.contains(element.tag)) {
+      _buffer.writeln();
     }
 
-    buffer.write('<${element.tag}');
+    _buffer.write('<${element.tag}');
 
     for (var entry in element.attributes.entries) {
-      buffer.write(' ${entry.key}="${entry.value}"');
+      _buffer.write(' ${entry.key}="${entry.value}"');
     }
 
     _lastVisitedTag = element.tag;
 
     if (element.isEmpty) {
       // Empty element like <hr/>.
-      buffer.write(' />');
-      if (element.tag == 'br') buffer.write('\n');
+      _buffer.write(' />');
+      if (element.tag == 'br') _buffer.write('\n');
       return false;
     } else {
       _elementStack.add(element);
-      buffer.write('>');
+      _buffer.write('>');
       return true;
     }
   }
@@ -84,15 +89,16 @@ class HtmlRenderer implements NodeVisitor {
   void visitElementAfter(Element element) {
     assert(identical(_elementStack.last, element));
 
+    // TODO: If-case.
     if (element.children != null &&
-        element.children.isNotEmpty &&
+        element.children!.isNotEmpty &&
         _blockTags.contains(_lastVisitedTag) &&
         _blockTags.contains(element.tag)) {
-      buffer.writeln();
+      _buffer.writeln();
     } else if (element.tag == 'blockquote') {
-      buffer.writeln();
+      _buffer.writeln();
     }
-    buffer.write('</${element.tag}>');
+    _buffer.write('</${element.tag}>');
 
     _lastVisitedTag = _elementStack.removeLast().tag;
   }

@@ -18,7 +18,8 @@ final languages = {
 
 final c = Language(
   keywords: _cKeywords,
-  types: "bool char double FILE int size_t uint16_t uint32_t uint64_t uint8_t "
+  types:
+      "bool char double FILE int size_t uint16_t uint32_t uint64_t uint8_t "
       "uintptr_t va_list void",
   rules: _cRules,
 );
@@ -33,12 +34,13 @@ final ebnf = Language(
   rules: [
     // Color ALL_CAPS terminals like types to make them distinct.
     Rule(r"[A-Z][A-Z0-9_]+", "t"),
-    ..._commonRules
+    ..._commonRules,
   ],
 );
 
 final java = Language(
-  keywords: "abstract assert break case catch class const continue default do "
+  keywords:
+      "abstract assert break case catch class const continue default do "
       "else enum extends false final finally for goto if implements import "
       "instanceof interface native new null package private protected public "
       "return static strictfp super switch synchronized this throw throws "
@@ -48,8 +50,12 @@ final java = Language(
     // Import.
     Rule.capture(r"(import)(\s+)(\w+(?:\.\w+)*)(;)", ["k", "", "i", ""]),
     // Static import.
-    Rule.capture(r"(import\s+static?)(\s+)(\w+(?:\.\w+)*(?:\.\*)?)(;)",
-        ["k", "", "i", ""]),
+    Rule.capture(r"(import\s+static?)(\s+)(\w+(?:\.\w+)*(?:\.\*)?)(;)", [
+      "k",
+      "",
+      "i",
+      "",
+    ]),
     // Package.
     Rule.capture(r"(package)(\s+)(\w+(?:\.\w+)*)(;)", ["k", "", "i", ""]),
     // Annotation.
@@ -66,7 +72,8 @@ final java = Language(
 );
 
 final js = Language(
-  keywords: "break case catch class const continue debugger default delete do "
+  keywords:
+      "break case catch class const continue debugger default delete do "
       "else export extends finally for function if import in instanceof let "
       "new return super switch this throw try typeof var void while with yield",
   rules: _commonRules,
@@ -80,20 +87,23 @@ final lisp = Language(
 );
 
 final lox = Language(
-  keywords: "and class else false fun for if nil or print return super this "
+  keywords:
+      "and class else false fun for if nil or print return super this "
       "true var while",
   rules: _commonRules,
 );
 
 final python = Language(
-  keywords: "and as assert break class continue def del elif else except "
+  keywords:
+      "and as assert break class continue def del elif else except "
       "exec finally for from global if import in is lambda not or pass "
       "print raise range return try while with yield",
   rules: _commonRules,
 );
 
 final ruby = Language(
-  keywords: "__LINE__ _ENCODING__ __FILE__ BEGIN END alias and begin break "
+  keywords:
+      "__LINE__ _ENCODING__ __FILE__ BEGIN END alias and begin break "
       "case class def defined? do else elsif end ensure false for if in lambda "
       "module next nil not or redo rescue retry return self super then true "
       "undef unless until when while yield",
@@ -129,7 +139,6 @@ final _commonRules = [
   Rule(r"[0-9]+[Lu]?", "n"), // Integer.
 
   Rule(r"//.*", "c"), // Line comment.
-
   // Capitalized type name.
   Rule(r"[A-Z][A-Za-z0-9_]*", "t"),
 

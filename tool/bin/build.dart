@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:glob/glob.dart';
+import 'package:glob/list_local_fs.dart';
 import 'package:mime_type/mime_type.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
@@ -16,12 +17,14 @@ import 'package:tool/src/term.dart' as term;
 import 'package:tool/src/text.dart';
 
 /// Aside comment marker in highlighted code.
-final _asideHighlightedCommentPattern =
-    RegExp(r' ?<span class="c">// \[([-a-z0-9]+)\] *</span>');
+final _asideHighlightedCommentPattern = RegExp(
+  r' ?<span class="c">// \[([-a-z0-9]+)\] *</span>',
+);
 
 /// Aside comment marker in highlighted code with a comment too.
-final _asideHighlightedWithCommentPattern =
-    RegExp(r' ?<span class="c">// (.+) \[([-a-z0-9]+)\] *</span>');
+final _asideHighlightedWithCommentPattern = RegExp(
+  r' ?<span class="c">// (.+) \[([-a-z0-9]+)\] *</span>',
+);
 
 /// Aside comment marker in context lines which are not syntax highlighted.
 final _asideCommentPattern = RegExp(r' +// \[([-a-z0-9]+)\]');
@@ -45,18 +48,25 @@ void _buildPages({bool skipUpToDate = false}) {
   var book = Book();
   var mustache = Mustache();
 
-  DateTime dependenciesModified;
+  DateTime? dependenciesModified;
   if (skipUpToDate) {
-    dependenciesModified = _mostRecentlyModified(
-        ["asset/mustache/*.html", "c/*.{c,h}", "java/**.java"]);
+    dependenciesModified = _mostRecentlyModified([
+      "asset/mustache/*.html",
+      "c/*.{c,h}",
+      "java/**.java",
+    ]);
   }
 
   var proseWords = 0;
   var codeLines = 0;
   var totalWords = 0;
   for (var page in book.pages) {
-    var metrics = _buildPage(book, mustache, page,
-        dependenciesModified: dependenciesModified);
+    var metrics = _buildPage(
+      book,
+      mustache,
+      page,
+      dependenciesModified: dependenciesModified,
+    );
     proseWords += metrics[0];
     codeLines += metrics[1];
     totalWords += metrics[2];
@@ -64,14 +74,20 @@ void _buildPages({bool skipUpToDate = false}) {
 
   if (totalWords > 0) {
     var seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(2);
-    print("Built ${term.green(proseWords.withCommas)} words and "
-        "${term.cyan(codeLines.withCommas)} lines of code "
-        "(${totalWords.withCommas} total words) in $seconds seconds");
+    print(
+      "Built ${term.green(proseWords.withCommas)} words and "
+      "${term.cyan(codeLines.withCommas)} lines of code "
+      "(${totalWords.withCommas} total words) in $seconds seconds",
+    );
   }
 }
 
-List<int> _buildPage(Book book, Mustache mustache, Page page,
-    {DateTime dependenciesModified}) {
+List<int> _buildPage(
+  Book book,
+  Mustache mustache,
+  Page page, {
+  DateTime? dependenciesModified,
+}) {
   // See if the HTML is up to date.
   if (dependenciesModified != null &&
       _isUpToDate(page.htmlPath, page.markdownPath, dependenciesModified)) {
@@ -104,14 +120,22 @@ List<int> _buildPage(Book book, Mustache mustache, Page page,
   // no content.
   // <span class="c">// [repl]</span>
   // TODO: Do this directly in the syntax highlighter instead of after the fact.
-  output = output.replaceAllMapped(_asideHighlightedCommentPattern,
-      (match) => '<span name="${match[1]}"> </span>');
-  output = output.replaceAllMapped(_asideHighlightedWithCommentPattern,
-      (match) => '<span class="c" name="${match[2]}">// ${match[1]}</span>');
   output = output.replaceAllMapped(
-      _asideCommentPattern, (match) => '<span name="${match[1]}"> </span>');
-  output = output.replaceAllMapped(_asideWithCommentPattern,
-      (match) => '<span name="${match[2]}">// ${match[1]}</span>');
+    _asideHighlightedCommentPattern,
+    (match) => '<span name="${match[1]}"> </span>',
+  );
+  output = output.replaceAllMapped(
+    _asideHighlightedWithCommentPattern,
+    (match) => '<span class="c" name="${match[2]}">// ${match[1]}</span>',
+  );
+  output = output.replaceAllMapped(
+    _asideCommentPattern,
+    (match) => '<span name="${match[1]}"> </span>',
+  );
+  output = output.replaceAllMapped(
+    _asideWithCommentPattern,
+    (match) => '<span name="${match[2]}">// ${match[1]}</span>',
+  );
 
   // Write the output.
   File(page.htmlPath).writeAsStringSync(output);
@@ -140,16 +164,21 @@ void _buildSass({bool skipUpToDate = false}) {
 
   for (var source in Glob("asset/*.scss").listSync()) {
     var scssPath = p.normalize(source.path);
-    var cssPath =
-        p.join("site", p.basenameWithoutExtension(source.path) + ".css");
+    var cssPath = p.join(
+      "site",
+      p.basenameWithoutExtension(source.path) + ".css",
+    );
 
     if (skipUpToDate && _isUpToDate(cssPath, scssPath, moduleModified)) {
       continue;
     }
 
-    var output =
-        sass.compile(scssPath, color: true, style: sass.OutputStyle.expanded);
-    File(cssPath).writeAsStringSync(output);
+    var output = sass.compileToResult(
+      scssPath,
+      color: true,
+      style: sass.OutputStyle.expanded,
+    );
+    File(cssPath).writeAsStringSync(output.css);
     print("${term.green('-')} $cssPath");
   }
 }
@@ -169,12 +198,14 @@ Future<void> _runServer() async {
 
     try {
       var contents = await File(p.join("site", filePath)).readAsBytes();
-      return shelf.Response.ok(contents, headers: {
-        HttpHeaders.contentTypeHeader: mimeFromExtension(extension)
-      });
+      return shelf.Response.ok(
+        contents,
+        headers: {HttpHeaders.contentTypeHeader: mimeFromExtension(extension)!},
+      );
     } on FileSystemException {
       print(
-          "${term.red(request.method)} Not found: ${request.url} ($filePath)");
+        "${term.red(request.method)} Not found: ${request.url} ($filePath)",
+      );
       return shelf.Response.notFound("Could not find '$filePath'.");
     }
   }
@@ -188,7 +219,10 @@ Future<void> _runServer() async {
 /// Returns `true` if [outputPath] was generated after [inputPath] and more
 /// recently than [dependenciesModified].
 bool _isUpToDate(
-    String outputPath, String inputPath, DateTime dependenciesModified) {
+  String outputPath,
+  String inputPath,
+  DateTime dependenciesModified,
+) {
   var outputModified = File(outputPath).lastModifiedSync();
   var inputModified = File(inputPath).lastModifiedSync();
   return outputModified.isAfter(dependenciesModified) &&
@@ -197,15 +231,15 @@ bool _isUpToDate(
 
 /// The most recently modified time of all files that match [globs].
 DateTime _mostRecentlyModified(List<String> globs) {
-  DateTime latest;
+  DateTime? latest;
   for (var glob in globs) {
     for (var entry in Glob(glob).listSync()) {
       if (entry is File) {
-        var modified = entry.lastModifiedSync();
+        var modified = entry.statSync().modified;
         if (latest == null || modified.isAfter(latest)) latest = modified;
       }
     }
   }
 
-  return latest;
+  return latest!;
 }
