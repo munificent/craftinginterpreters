@@ -6,10 +6,7 @@ import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
 import 'package:path/path.dart' as p;
 import 'package:tool/src/extensions.dart';
-
 import 'package:tool/src/term.dart' as term;
-
-/// Runs the tests.
 
 final _expectedOutputPattern = RegExp(r'// expect: ?(.*)');
 final _expectedErrorPattern = RegExp(r'// (Error.*)');
@@ -24,7 +21,6 @@ var _failed = 0;
 var _skipped = 0;
 var _expectations = 0;
 
-Suite? _suite;
 String? _filterPath;
 String? _customInterpreter;
 List<String>? _customArguments;
@@ -119,7 +115,7 @@ void _runSuites(List<String> names) {
 }
 
 bool _runSuite(String name) {
-  _suite = _allSuites[name]!;
+  var suite = _allSuites[name]!;
 
   _passed = 0;
   _failed = 0;
@@ -127,7 +123,7 @@ bool _runSuite(String name) {
   _expectations = 0;
 
   for (var file in Glob('test/**.lox').listSync()) {
-    _runTest(file.path);
+    _runTest(suite, file.path);
   }
 
   term.clearLine();
@@ -145,7 +141,7 @@ bool _runSuite(String name) {
   return _failed == 0;
 }
 
-void _runTest(String path) {
+void _runTest(Suite suite, String path) {
   if (path.contains('benchmark')) return;
 
   // Make a nice short path relative to the working directory. Normalize it to
@@ -167,7 +163,7 @@ void _runTest(String path) {
   );
 
   // Read the test and parse out the expectations.
-  var test = Test(path);
+  var test = Test(suite, path);
 
   // See if it's a skipped or non-test file.
   if (!test.parse()) return;
@@ -196,6 +192,7 @@ class ExpectedOutput {
 }
 
 class Test {
+  final Suite _suite;
   final String _path;
 
   final _expectedOutput = <ExpectedOutput>[];
@@ -214,7 +211,7 @@ class Test {
   /// The list of failure message lines.
   final _failures = <String>[];
 
-  Test(this._path);
+  Test(this._suite, this._path);
 
   bool parse() {
     // Get the path components.
@@ -228,8 +225,8 @@ class Test {
       if (subpath.isNotEmpty) subpath += '/';
       subpath += part;
 
-      if (_suite!.tests.containsKey(subpath)) {
-        state = _suite!.tests[subpath]!;
+      if (_suite.tests.containsKey(subpath)) {
+        state = _suite.tests[subpath]!;
       }
     }
 
@@ -269,7 +266,7 @@ class Test {
         // the tests can indicate if an error line should only appear for a
         // certain interpreter.
         var language = match[2];
-        if (language == null || language == _suite!.language) {
+        if (language == null || language == _suite.language) {
           _expectedErrors.add('[${match[3]}] ${match[4]}');
 
           // If we expect a compile error, it should exit with EX_DATAERR.
@@ -302,13 +299,10 @@ class Test {
   /// Invoke the interpreter and run the test.
   List<String> run() {
     var args = [
-      if (_customInterpreter != null) ...?_customArguments else ..._suite!.args,
+      if (_customInterpreter != null) ...?_customArguments else ..._suite.args,
       _path,
     ];
-    var result = Process.runSync(
-      _customInterpreter ?? _suite!.executable,
-      args,
-    );
+    var result = Process.runSync(_customInterpreter ?? _suite.executable, args);
 
     // Normalize Windows line endings.
     var outputLines = const LineSplitter().convert(result.stdout as String);
