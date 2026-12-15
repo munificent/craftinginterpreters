@@ -3,7 +3,7 @@
 class Location {
   final Location? parent;
   final String kind;
-  String? _name; // TODO: Late?
+  String? _name;
   final String? signature;
 
   /// If [kind] is "method" or "function" then this tracks where we are

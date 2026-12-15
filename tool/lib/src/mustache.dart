@@ -74,7 +74,6 @@ class Mustache {
       'next': nextPage?.title,
       'next_file': nextPage?.fileName,
       'next_type': nextType,
-      'has_up': true, // TODO: Remove this. Seems it was always pointless.
       'up': up,
       'up_file': toFileName(up),
       // TODO: Only need this for contents page.

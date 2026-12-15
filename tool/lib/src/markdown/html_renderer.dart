@@ -19,7 +19,6 @@ class HtmlRenderer implements NodeVisitor {
     'ul',
   };
 
-  // TODO: Make private.
   final StringBuffer _buffer = StringBuffer();
 
   final _elementStack = <Element>[];

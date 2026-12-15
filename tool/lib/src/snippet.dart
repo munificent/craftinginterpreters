@@ -8,14 +8,11 @@ class Snippet {
   final SourceFile file;
   final CodeTag tag;
 
-  // TODO: Late final?
   Location? _location;
 
   int _firstLine = -1;
   int _lastLine = -1;
 
-  Location? get precedingLocation => _precedingLocation;
-  // TODO: Late final?
   Location? _precedingLocation;
 
   /// If the snippet replaces a line with the same line but with a trailing
@@ -54,7 +51,7 @@ class Snippet {
   List<String> get locationHtmlLines {
     var result = ['<em>${file.nicePath}</em>'];
 
-    var html = _location!.toHtml(precedingLocation, removed);
+    var html = _location!.toHtml(_precedingLocation, removed);
     if (html != null) result.add(html);
 
     if (removed.isNotEmpty && added.isNotEmpty) {
@@ -75,7 +72,7 @@ class Snippet {
     var result = StringBuffer();
     result.write('<location-file>${file.nicePath}</location-file>');
 
-    var xml = _location!.toXml(precedingLocation!, removed);
+    var xml = _location!.toXml(_precedingLocation!, removed);
     var changes = [
       ?xml,
       if (removed.isNotEmpty && added.isNotEmpty)
