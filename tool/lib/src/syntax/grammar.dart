@@ -122,7 +122,9 @@ final _cRules = [
   Rule(r'#.*', 'a'),
 
   // ALL_CAPS preprocessor macro use.
-  Rule(r'[A-Z][A-Z0-9_]+', 'a'),
+  // TODO: Hack. Require an all caps name to be longer than two letters so that
+  // "VM" (a type name) isn't treated as a constant.
+  Rule(r'[A-Z][A-Z0-9_]{2,}', 'a'),
 
   ..._commonRules,
   _characterRule,
