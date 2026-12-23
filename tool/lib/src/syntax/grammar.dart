@@ -47,17 +47,6 @@ final java = Language(
       'transient true try volatile while',
   types: 'boolean byte char double float int long short void',
   rules: [
-    // Import.
-    Rule.capture(r'(import)(\s+)(\w+(?:\.\w+)*)(;)', ['k', '', 'i', '']),
-    // Static import.
-    Rule.capture(r'(import\s+static?)(\s+)(\w+(?:\.\w+)*(?:\.\*)?)(;)', [
-      'k',
-      '',
-      'i',
-      '',
-    ]),
-    // Package.
-    Rule.capture(r'(package)(\s+)(\w+(?:\.\w+)*)(;)', ['k', '', 'i', '']),
     // Annotation.
     Rule(r'@[a-zA-Z_][a-zA-Z0-9_]*', 'a'),
 
