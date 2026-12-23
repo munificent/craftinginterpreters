@@ -115,7 +115,7 @@ class Location {
   ///
   /// This is similar to [toHtml] but uses different tags and places the
   /// signatures inside the tags instead of outside.
-  String? toXml(Location preceding, List<String> removed) {
+  String? toXml(Location? preceding, List<String> removed) {
     // Note: The order of these is highly significant.
     switch (parent) {
       case _ when kind == 'new':
@@ -136,7 +136,7 @@ class Location {
               preceding == this &&
               name == 'resolve' &&
               signature == 'Expr expr':
-        return 'add after <location-fn>${preceding.name}'
+        return 'add after <location-fn>${preceding!.name}'
             '(${preceding.signature})</location-fn>';
 
       // We're still inside a function.
@@ -149,7 +149,7 @@ class Location {
         return '$kind <location-fn>$name()</location-fn>';
 
       // We're nested inside a type.
-      case _ when parent == preceding && !preceding.isFile:
+      case _ when parent == preceding && !preceding!.isFile:
         return 'in ${preceding.kind} '
             '<location-type>${preceding.name}</location-type>';
 
@@ -158,7 +158,7 @@ class Location {
         return 'in $kind <location-type>$name</location-type>';
 
       // We aren't inside a function, but we do know the preceding one.
-      case _ when preceding.isFunction:
+      case _ when preceding!.isFunction:
         return 'add after <location-fn>${preceding.name}()</location-fn>';
 
       // We aren't inside any function, but we do know what we follow.

@@ -72,7 +72,7 @@ class Snippet {
     var result = StringBuffer();
     result.write('<location-file>${file.nicePath}</location-file>');
 
-    var xml = _location!.toXml(_precedingLocation!, removed);
+    var xml = _location!.toXml(_precedingLocation, removed);
     var changes = [
       ?xml,
       if (removed.isNotEmpty && added.isNotEmpty)
