@@ -86,7 +86,7 @@ final python = Language(
   keywords:
       'and as assert break class continue def del elif else except '
       'exec finally for from global if import in is lambda not or pass '
-      'print raise range return try while with yield',
+      'print raise return try while with yield',
   rules: _commonRules,
 );
 
