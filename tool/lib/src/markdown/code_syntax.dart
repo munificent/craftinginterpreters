@@ -4,9 +4,9 @@ import 'package:tool/src/extensions.dart';
 import '../book.dart';
 import '../code_tag.dart';
 import '../format.dart';
+import '../highlighter.dart';
 import '../page.dart';
 import '../snippet.dart';
-import '../syntax/highlighter.dart';
 import '../text.dart';
 
 /// Custom code block formatter that uses our syntax highlighter.
@@ -87,7 +87,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
       code = buffer.toString();
     } else {
       // TODO: Can we get rid of this conversion from lines to strings?
-      code = formatCode(
+      code = highlightCode(
         language,
         childLines.map((line) => line!.content).toList(),
         _format,
@@ -172,7 +172,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
   }
 
   if (snippet.addedComma case var addedComma?) {
-    var commaLine = formatCode(
+    var commaLine = highlightCode(
       snippet.file.language,
       [addedComma],
       format,
@@ -189,7 +189,7 @@ String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
     buffer.writeln('<div class="source-file">$lines</div>');
   }
 
-  var added = formatCode(
+  var added = highlightCode(
     snippet.file.language,
     snippet.added,
     format,
@@ -250,7 +250,7 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   if (snippet.contextBefore.isNotEmpty) buffer.writeln();
   buffer.write('<$insertTag>');
 
-  var code = formatCode(snippet.file.language, snippet.added, Format.print);
+  var code = highlightCode(snippet.file.language, snippet.added, Format.print);
   // Discard the trailing newline so we don't end up with a blank paragraph
   // in InDesign.
   code = code.trimTrailingNewline();
