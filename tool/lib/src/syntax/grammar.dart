@@ -93,9 +93,9 @@ final python = Language(
 final ruby = Language(
   keywords:
       '__LINE__ _ENCODING__ __FILE__ BEGIN END alias and begin break '
-      'case class def defined? do else elsif end ensure false for if in lambda '
-      'module next nil not or redo rescue retry return self super then true '
-      'undef unless until when while yield',
+      'case class def defined? do else elsif end ensure false for if in module '
+      'next nil not or redo rescue retry return self super then true undef '
+      'unless until when while yield',
   rules: _commonRules,
 );
 
