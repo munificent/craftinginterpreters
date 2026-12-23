@@ -1,5 +1,6 @@
 > To dwellers in a wood, almost every species of tree has its voice as well as
 > its feature.
+>
 > <cite>Thomas Hardy, <em>Under the Greenwood Tree</em></cite>
 
 In the [last chapter][scanning], we took the raw source code as a string and
