@@ -30,17 +30,25 @@ class BookHeaderSyntax extends BlockSyntax {
     }
 
     var number = '';
+    var dot = _format.isEBook ? '.' : '&#8202;.&#8202;';
     if (!header.isSpecial) {
-      number = '${_page.numberString}&#8202;.&#8202;${header.headerIndex}';
+      number = '${_page.numberString}$dot${header.headerIndex}';
       if (header.subheaderIndex != null) {
-        number += '&#8202;.&#8202;${header.subheaderIndex}';
+        number += '$dot${header.subheaderIndex}';
       }
     }
 
-    var link = Element('a', [
-      if (!header.isSpecial) Element('small', [Text(number)]),
-      UnparsedContent(header.name),
-    ]);
+    Element link;
+    if (_format.isEBook) {
+      var text = header.name;
+      if (!header.isSpecial) text = '$number $text';
+      link = Element('a', [UnparsedContent(text)]);
+    } else {
+      link = Element('a', [
+        if (!header.isSpecial) Element('small', [Text(number)]),
+        UnparsedContent(header.name),
+      ]);
+    }
     link.attributes['href'] = '#${header.anchor}';
     link.attributes['id'] = header.anchor;
 
