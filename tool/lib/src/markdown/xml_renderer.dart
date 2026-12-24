@@ -81,6 +81,10 @@ class XmlRenderer implements NodeVisitor {
       '&#8230;',
     );
 
+    // Ignore a leading newline so we can match tags that start at the beginning
+    // of the text without getting confused by the newline.
+    if (text.startsWith('\n')) text = text.substring(1);
+
     // Convert the small-caps bitwise operator spans in "Optimization" to
     // custom tags.
     text = text.replaceAllMapped(

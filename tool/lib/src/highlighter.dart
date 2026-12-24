@@ -1,4 +1,7 @@
-import 'package:chromatophore/chromatophore.dart' as chroma;
+import 'dart:convert';
+
+import 'package:chromatophore/chromatophore.dart';
+import 'package:chromatophore/rules.dart';
 
 import 'format.dart';
 import 'term.dart' as term;
@@ -23,13 +26,16 @@ String highlightCode(
   }
 
   var buffer = StringBuffer();
-  buffer.write('<pre');
 
-  if (preClass != null) {
-    buffer.write(' class="$preClass"');
+  if (format.isWeb) {
+    buffer.write('<pre');
+
+    if (preClass != null) {
+      buffer.write(' class="$preClass"');
+    }
+
+    buffer.write('>');
   }
-
-  buffer.write('>');
 
   // The HTML spec mandates that a leading newline after '<pre>' is ignored.
   // https://html.spec.whatwg.org/#element-restrictions
@@ -39,18 +45,24 @@ String highlightCode(
     buffer.writeln();
   }
 
-  if (_languages[language] ?? chroma.Language.find(language)
+  if (_languages[language] ?? Language.find(language)
       case var chromaLanguage?) {
     buffer.write(
-      chroma.highlight(chromaLanguage, lines.join('\n'), _formatter),
+      highlight(
+        chromaLanguage,
+        lines.join('\n'),
+        format.isPrint ? const _XmlFormatter() : _htmlFormatter,
+      ),
     );
   } else {
-    print('no language for $language');
     buffer.writeAll(lines, '\n');
   }
 
   buffer.writeln();
-  buffer.write('</pre>');
+
+  if (format.isWeb) {
+    buffer.write('</pre>');
+  }
 
   return buffer.toString();
 }
@@ -72,61 +84,83 @@ void checkLineLength(String line) {
 
 const _maxLineLength = 67;
 
-// TODO: Will probably need to use a different formatter to get XML output
-// working again now that this is using Chromatophore.
-final chroma.Formatter _formatter = chroma.HtmlFormatter({
-  chroma.Category.annotation: 'a',
-  chroma.Category.comment: 'c',
-  chroma.Category.stringEscape: 'e',
-  chroma.Category.identifier: 'i',
-  chroma.Category.keyword: 'k',
-  chroma.Category.number: 'n',
-  chroma.Category.string: 's',
-  chroma.Category.typeName: 't',
-  chroma.Category.preprocessor: 'a',
+final Formatter _htmlFormatter = HtmlFormatter({
+  Category.annotation: 'a',
+  Category.comment: 'c',
+  Category.stringEscape: 'e',
+  Category.identifier: 'i',
+  Category.keyword: 'k',
+  Category.number: 'n',
+  Category.string: 's',
+  Category.typeName: 't',
+  Category.preprocessor: 'a',
 });
 
-final Map<String, chroma.Language> _languages = {
-  'ebnf': chroma.Language()
+final Map<String, Language> _languages = {
+  'ebnf': Language()
     // Color ALL_CAPS terminals like types to make them distinct.
-    ..regExp(r'[A-Z][A-Z0-9_]+', chroma.Category.typeName)
+    ..regExp(r'[A-Z][A-Z0-9_]+', Category.typeName)
     ..commonRules(),
-  'lox': chroma.Language()
+  'lox': Language()
     ..keywords(
-      chroma.Category.keyword,
+      Category.keyword,
       'and class else false fun for if nil or print return super this true var '
       'while',
     )
     ..commonRules(),
-  'js': chroma.Language.javaScript,
-  'c++': chroma.Language.cPlusPlus,
+  'js': Language.javaScript,
+  'c++': Language.cPlusPlus,
 };
 
-extension on chroma.Language {
-  // TODO: Copied from Chromatophore. Expose somehow.
+extension on Language {
   void commonRules() {
     doubleQuotedString();
 
-    regExp(r'[0-9]+\.[0-9]+f?', chroma.Category.number); // Float.
-    regExp(r'0x[0-9a-fA-F]+', chroma.Category.number); // Hex integer.
-    regExp(r'[0-9]+[Lu]?', chroma.Category.number); // Integer.
+    float();
+    hexInteger();
+    integer();
+    cLineComment();
 
-    regExp(r'//.*', chroma.Category.lineComment); // Line comment.
     // Capitalized type name.
-    regExp(r'[A-Z][A-Za-z0-9_]*', chroma.Category.typeName);
+    regExp(r'[A-Z][A-Za-z0-9_]*', Category.typeName);
 
     // Other identifiers or keywords.
-    regExp(r'[a-zA-Z_][a-zA-Z0-9_]*', chroma.Category.identifier);
+    regExp(r'[a-zA-Z_][a-zA-Z0-9_]*', Category.identifier);
   }
+}
 
-  // TODO: Copied from Chromatophore. Expose somehow.
-  void doubleQuotedString() {
-    regExp(r'"', chroma.Category.string).push('double string');
+class _XmlFormatter implements Formatter {
+  static const _escape = HtmlEscape(
+    HtmlEscapeMode(escapeLtGt: true, escapeQuot: true, escapeApos: true),
+  );
 
-    ruleSet('double string', () {
-      regExp('"', chroma.Category.string).pop();
-      regExp(r'\\.', chroma.Category.stringEscape);
-      regExp('.', chroma.Category.string);
-    });
+  static const _tags = {
+    Category.comment: 'comment',
+    Category.keyword: 'keyword',
+  };
+
+  const _XmlFormatter();
+
+  @override
+  String format(Iterable<Token> tokens) {
+    var buffer = StringBuffer();
+
+    for (var token in tokens) {
+      // Only highlight keywords and comments in XML.
+      String? tag;
+      for (
+        Category? category = token.category;
+        tag == null && category != null;
+        category = category.parent
+      ) {
+        tag = _tags[category];
+      }
+
+      if (tag != null) buffer.write('<$tag>');
+      buffer.write(_escape.convert(token.text));
+      if (tag != null) buffer.write('</$tag>');
+    }
+
+    return buffer.toString();
   }
 }
