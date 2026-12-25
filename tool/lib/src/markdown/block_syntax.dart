@@ -3,55 +3,55 @@ import 'package:markdown/markdown.dart';
 import '../format.dart';
 import '../page.dart';
 
-/// Parses atx-style headers like `## Header` and gives them the book's special
-/// handling:
+/// Parses atx-style headings like `## Heading` and gives them the book's
+/// special handling:
 ///
 /// - Generates anchor links.
 /// - Includes the section numbers.
-class BookHeaderSyntax extends BlockSyntax {
-  /// Leading `#` define atx-style headers.
-  static final _headerPattern = RegExp(r'^(#{1,6}) (.*)$');
+class BookHeadingSyntax extends BlockSyntax {
+  /// Leading `#` define atx-style headings.
+  static final _headingPattern = RegExp(r'^(#{1,6}) (.*)$');
 
   final Page _page;
   final Format _format;
 
   @override
-  RegExp get pattern => _headerPattern;
+  RegExp get pattern => _headingPattern;
 
-  BookHeaderSyntax(this._page, this._format);
+  BookHeadingSyntax(this._page, this._format);
 
   @override
   Node parse(BlockParser parser) {
-    var header = _page.headers[parser.current.content]!;
+    var heading = _page.headings[parser.current.content]!;
     parser.advance();
 
     if (_format.isPrint) {
-      return Element('h${header.level}', [UnparsedContent(header.name)]);
+      return Element('h${heading.level}', [UnparsedContent(heading.name)]);
     }
 
     var number = '';
     var dot = _format.isEBook ? '.' : '&#8202;.&#8202;';
-    if (!header.isSpecial) {
-      number = '${_page.numberString}$dot${header.headerIndex}';
-      if (header.subheaderIndex != null) {
-        number += '$dot${header.subheaderIndex}';
+    if (!heading.isSpecial) {
+      number = '${_page.numberString}$dot${heading.headingIndex}';
+      if (heading.subheadingIndex != null) {
+        number += '$dot${heading.subheadingIndex}';
       }
     }
 
     Element link;
     if (_format.isEBook) {
-      var text = header.name;
-      if (!header.isSpecial) text = '$number $text';
+      var text = heading.name;
+      if (!heading.isSpecial) text = '$number $text';
       link = Element('a', [UnparsedContent(text)]);
     } else {
       link = Element('a', [
-        if (!header.isSpecial) Element('small', [Text(number)]),
-        UnparsedContent(header.name),
+        if (!heading.isSpecial) Element('small', [Text(number)]),
+        UnparsedContent(heading.name),
       ]);
     }
-    link.attributes['href'] = '#${header.anchor}';
-    link.attributes['id'] = header.anchor;
+    link.attributes['href'] = '#${heading.anchor}';
+    link.attributes['id'] = heading.anchor;
 
-    return Element('h${header.level}', [link]);
+    return Element('h${heading.level}', [link]);
   }
 }

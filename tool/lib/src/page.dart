@@ -72,7 +72,7 @@ class Page {
     return 'page';
   }
 
-  Map<String, Header> get headers => _ensureFile().headers;
+  Map<String, Heading> get headings => _ensureFile().headings;
 
   bool get hasChallenges => _ensureFile().hasChallenges;
 
@@ -101,7 +101,7 @@ class Page {
 /// The data for a page parsed from the Markdown source.
 class PageFile {
   final List<String> lines;
-  final Map<String, Header> headers;
+  final Map<String, Heading> headings;
   final bool hasChallenges;
 
   /// The name of the design note in this page, or `null` if there is none.
@@ -111,29 +111,29 @@ class PageFile {
 
   PageFile(
     this.lines,
-    this.headers,
+    this.headings,
     this.hasChallenges,
     this.designNote,
     this.codeTags,
   );
 }
 
-/// A section header in a page.
-class Header {
-  /// The header depth: 1 is the page title, 2 header, 3 subheader.
+/// A section heading in a page.
+class Heading {
+  /// The heading depth: 1 is the page title, 2 heading, 3 subheading.
   final int level;
-  final int headerIndex;
-  final int? subheaderIndex;
+  final int headingIndex;
+  final int? subheadingIndex;
   final String name;
 
-  Header(this.level, this.headerIndex, this.subheaderIndex, this.name);
+  Heading(this.level, this.headingIndex, this.subheadingIndex, this.name);
 
-  /// Whether this header is for the special "Challenges" or "Design Note"
+  /// Whether this heading is for the special "Challenges" or "Design Note"
   /// sections.
   bool get isSpecial => isChallenges || isDesignNote;
 
   bool get isChallenges {
-    // Check for a subheader because there is a "Challenges" *subheader* in
+    // Check for a subheading because there is a "Challenges" *subheading* in
     // the Introduction.
     return name == 'Challenges' && level == 2;
   }

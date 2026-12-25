@@ -12,7 +12,7 @@ import 'xml_renderer.dart';
 String renderMarkdown(Book book, Page page, List<String> lines, Format format) {
   var document = Document(
     blockSyntaxes: [
-      BookHeaderSyntax(page, format),
+      BookHeadingSyntax(page, format),
       CodeTagBlockSyntax(book, page, format),
       HighlightedCodeBlockSyntax(format),
     ],

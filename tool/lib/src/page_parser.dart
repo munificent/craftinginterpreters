@@ -7,20 +7,20 @@ import 'page.dart';
 import 'text.dart';
 
 final _codePattern = RegExp(r'^\^code ([-a-z0-9]+)( \(([^)]+)\))?$');
-final _headerPattern = RegExp(r'^(#{1,3}) ');
+final _headingPattern = RegExp(r'^(#{1,3}) ');
 final _beforePattern = RegExp(r'(\d+) before');
 final _afterPattern = RegExp(r'(\d+) after');
 
 /// Parses the contents of the Markdown file for [page] to extract its metadata,
-/// code tags, section headers, etc.
+/// code tags, section headings, etc.
 PageFile parsePage(Page page) {
-  var headers = <String, Header>{};
+  var headings = <String, Heading>{};
   var codeTagsByName = <String, CodeTag>{};
   String? designNote;
   var hasChallenges = false;
 
-  var headerIndex = 0;
-  var subheaderIndex = 0;
+  var headingIndex = 0;
+  var subheadingIndex = 0;
 
   var lines = File(page.markdownPath).readAsLinesSync();
   for (var i = 0; i < lines.length; i++) {
@@ -37,31 +37,31 @@ PageFile parsePage(Page page) {
       continue;
     }
 
-    if (_headerPattern.match1(line) case var headerType?) {
-      // Keep track of the headers so we can add section navigation for them.
-      var level = headerType.length;
+    if (_headingPattern.match1(line) case var headingType?) {
+      // Keep track of the headings so we can add section navigation for them.
+      var level = headingType.length;
       var name = line.substring(level).trim().pretty;
 
       if (level == 2) {
-        headerIndex += 1;
-        subheaderIndex = 0;
+        headingIndex += 1;
+        subheadingIndex = 0;
       } else if (level == 3) {
-        subheaderIndex += 1;
+        subheadingIndex += 1;
       }
 
-      var header = Header(
+      var heading = Heading(
         level,
-        headerIndex,
-        level == 3 ? subheaderIndex : null,
+        headingIndex,
+        level == 3 ? subheadingIndex : null,
         name,
       );
 
-      if (header.isChallenges) hasChallenges = true;
-      if (header.isDesignNote) {
-        designNote = header.name.substring('Design Note: '.length);
+      if (heading.isChallenges) hasChallenges = true;
+      if (heading.isDesignNote) {
+        designNote = heading.name.substring('Design Note: '.length);
       }
 
-      headers[line] = header;
+      headings[line] = heading;
     }
   }
 
@@ -77,7 +77,7 @@ PageFile parsePage(Page page) {
   //      error_markdown += "**Error: {}**\n\n".format(error)
   //    contents = error_markdown + contents
   //
-  return PageFile(lines, headers, hasChallenges, designNote, codeTagsByName);
+  return PageFile(lines, headings, hasChallenges, designNote, codeTagsByName);
 }
 
 CodeTag _createCodeTag(Page page, int index, String name, String? options) {

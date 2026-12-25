@@ -73,12 +73,12 @@ class Templates {
       'part': part,
       'body': body,
       'sections': [
-        for (var header in page.headers.values)
-          if (!header.isSpecial && header.level == 2)
+        for (var heading in page.headings.values)
+          if (!heading.isSpecial && heading.level == 2)
             {
-              'name': header.name,
-              'anchor': header.anchor,
-              'index': header.headerIndex,
+              'name': heading.name,
+              'anchor': heading.anchor,
+              'index': heading.headingIndex,
             },
       ],
       'chapters': chapters,
