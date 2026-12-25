@@ -1,3 +1,4 @@
+import '../util/ordering.dart';
 import 'page.dart';
 
 class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
@@ -66,12 +67,4 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
 
   @override
   String toString() => 'Tag(${chapter.ordinal}|$_index: $chapter $name)';
-}
-
-/// Implements the comparison operators in terms of [compareTo()].
-mixin Ordering<T> implements Comparable<T> {
-  bool operator <(T other) => compareTo(other) < 0;
-  bool operator <=(T other) => compareTo(other) <= 0;
-  bool operator >(T other) => compareTo(other) > 0;
-  bool operator >=(T other) => compareTo(other) >= 0;
 }

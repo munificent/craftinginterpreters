@@ -1,4 +1,4 @@
-import 'package:tool/src/book.dart';
+import 'package:tool/src/model/book.dart';
 import 'package:tool/src/split_chapter.dart';
 
 void main(List<String> arguments) {

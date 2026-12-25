@@ -1,7 +1,7 @@
 import 'package:markdown/markdown.dart';
 
-import '../format.dart';
-import '../page.dart';
+import '../model/format.dart';
+import '../model/page.dart';
 
 /// Parses atx-style headings like `## Heading` and gives them the book's
 /// special handling:

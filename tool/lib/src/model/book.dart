@@ -2,12 +2,11 @@ import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
 import 'package:path/path.dart' as p;
 
+import '../input/source_file_parser.dart';
+import '../util/text.dart';
 import 'code_tag.dart';
-import 'location.dart';
 import 'page.dart';
 import 'snippet.dart';
-import 'source_file_parser.dart';
-import 'text.dart';
 
 const _tableOfContents = {
   '': [
@@ -182,50 +181,5 @@ class Book {
     }
 
     throw ArgumentError("Could not find tag '$name' in '${page.title}'.");
-  }
-}
-
-/// A single source file whose code is included in the book.
-class SourceFile {
-  final String path;
-  final List<SourceLine> lines = [];
-
-  SourceFile(this.path);
-
-  String get language => path.endsWith('java') ? 'java' : 'c';
-
-  String get nicePath => path.replaceAll('com/craftinginterpreters/', '');
-}
-
-/// A line of code in a [SourceFile] and the metadata for it.
-class SourceLine {
-  final String text;
-  final Location location;
-
-  /// The first snippet where this line appears in the book.
-  final CodeTag start;
-
-  /// The last snippet where this line is removed, or `null` if the line reaches
-  /// the end of the book.
-  final CodeTag? end;
-
-  SourceLine(this.text, this.location, this.start, this.end);
-
-  /// Returns true if this line exists by the time we reach [tag].
-  bool isPresent(CodeTag tag) {
-    // If we haven't reached this line's snippet yet.
-    if (tag < start) return false;
-
-    // If we are past the snippet where it is removed.
-    if (end case var end? when tag >= end) return false;
-
-    return true;
-  }
-
-  @override
-  String toString() {
-    var result = '${text.padRight(72)} // $start';
-    if (end != null) result += ' < $end';
-    return result;
   }
 }

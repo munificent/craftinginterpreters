@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 
-import 'book.dart';
-import 'page.dart';
-import 'text.dart';
+import 'model/book.dart';
+import 'model/page.dart';
+import 'util/text.dart';
 
 /// Maintains the cache of compiled templates and provides data to them.
 class Templates {

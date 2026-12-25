@@ -1,8 +1,8 @@
 import 'package:markdown/markdown.dart' hide HtmlRenderer;
 
-import '../book.dart';
-import '../format.dart';
-import '../page.dart';
+import '../model/book.dart';
+import '../model/format.dart';
+import '../model/page.dart';
 import 'block_syntax.dart';
 import 'code_syntax.dart';
 import 'html_renderer.dart';

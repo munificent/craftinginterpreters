@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:tool/src/extensions.dart';
+import 'package:tool/src/util/extensions.dart';
 
 void main(List<String> arguments) {
   if (arguments.isEmpty) {

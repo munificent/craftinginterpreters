@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:pool/pool.dart';
 
-import 'package:tool/src/book.dart';
-import 'package:tool/src/code_tag.dart';
-import 'package:tool/src/page.dart';
+import 'package:tool/src/model/book.dart';
+import 'package:tool/src/model/code_tag.dart';
+import 'package:tool/src/model/page.dart';
 import 'package:tool/src/split_chapter.dart';
-import 'package:tool/src/term.dart' as term;
+import 'package:tool/src/util/term.dart' as term;
 
 /// Tests that various snippets in the middle of chapters can be compiled without
 /// error. Ensures that, as much as possible, we have a working program at

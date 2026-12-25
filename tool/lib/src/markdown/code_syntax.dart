@@ -1,13 +1,13 @@
 import 'package:markdown/markdown.dart';
-import 'package:tool/src/extensions.dart';
+import 'package:tool/src/util/extensions.dart';
 
-import '../book.dart';
-import '../code_tag.dart';
-import '../format.dart';
 import '../highlighter.dart';
-import '../page.dart';
-import '../snippet.dart';
-import '../text.dart';
+import '../model/book.dart';
+import '../model/code_tag.dart';
+import '../model/format.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
+import '../util/text.dart';
 
 /// Custom code block formatter that uses our syntax highlighter.
 class HighlightedCodeBlockSyntax extends BlockSyntax {

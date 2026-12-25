@@ -1,8 +1,8 @@
 import 'package:path/path.dart' as p;
 
+import '../input/page_parser.dart';
+import '../util/text.dart';
 import 'code_tag.dart';
-import 'page_parser.dart';
-import 'text.dart';
 
 /// One page (in the HTML sense) of the book.
 ///

@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:tool/src/extensions.dart';
+import 'package:tool/src/util/extensions.dart';
 
-import 'code_tag.dart';
-import 'page.dart';
-import 'text.dart';
+import '../model/code_tag.dart';
+import '../model/page.dart';
+import '../util/text.dart';
 
 final _codePattern = RegExp(r'^\^code ([-a-z0-9]+)( \(([^)]+)\))?$');
 final _headingPattern = RegExp(r'^(#{1,3}) ');

@@ -7,14 +7,13 @@ import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
-
-import 'package:tool/src/book.dart';
-import 'package:tool/src/format.dart';
 import 'package:tool/src/markdown/markdown.dart';
-import 'package:tool/src/page.dart';
+import 'package:tool/src/model/book.dart';
+import 'package:tool/src/model/format.dart';
+import 'package:tool/src/model/page.dart';
 import 'package:tool/src/templates.dart';
-import 'package:tool/src/term.dart' as term;
-import 'package:tool/src/text.dart';
+import 'package:tool/src/util/term.dart' as term;
+import 'package:tool/src/util/text.dart';
 
 /// Aside comment marker in highlighted code.
 final _asideHighlightedCommentPattern = RegExp(

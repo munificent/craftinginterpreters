@@ -1,7 +1,7 @@
-import 'book.dart';
+import '../util/text.dart';
 import 'code_tag.dart';
 import 'location.dart';
-import 'text.dart';
+import 'source_file.dart';
 
 /// A snippet of source code that is inserted in the book.
 class Snippet {

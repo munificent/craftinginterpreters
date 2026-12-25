@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:chromatophore/chromatophore.dart';
 import 'package:chromatophore/rules.dart';
 
-import 'format.dart';
-import 'term.dart' as term;
+import 'model/format.dart';
+import 'util/term.dart' as term;
 
 /// Takes a string of source code and returns a block of HTML or XML with spans
 /// for syntax highlighting.
