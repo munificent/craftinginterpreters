@@ -1,23 +1,23 @@
-<h2>{{ number }}. <a href="{{ file }}.html" id="{{ file }}">{{ title }}</a></h2>
-{{# is_epub }}
+<h2>{{ part.number }}. <a href="{{ part.file }}.html" id="{{ part.file }}">{{ part.title }}</a></h2>
+{{ if !is_kindle }}
 <ul class="toc">
-{{# chapters }}
-  <li>{{ number }}. <a href="{{ file }}.html">{{ title }}</a></li>
-  {{# design_note }}
-  <li><a href="{{ file }}.html#design-note">Design Note: {{{ design_note }}}</a></li>
-  {{/ design_note }}
-{{/ chapters }}
+{{ for chapter in part.chapters }}
+  <li>{{ chapter.number }}. <a href="{{ chapter.file }}.html">{{ chapter.title }}</a></li>
+  {{ if chapter.design_note }}
+  <li><a href="{{ chapter.file }}.html#design-note">Design Note: {{ chapter.design_note }}</a></li>
+  {{ end }}
+{{ end }}
 </ul>
-{{/ is_epub }}
-{{# is_kindle }}
+{{ end }}
+{{ if is_kindle }}
 <ol>
-{{# chapters }}
-  <li value="{{ number }}"><a href="{{ file }}.html">{{ title }}</a>
-  {{# design_note }}
+{{ for chapter in part.chapters }}
+  <li value="{{ chapter.number }}"><a href="{{ chapter.file }}.html">{{ chapter.title }}</a>
+  {{ if chapter.design_note }}
   <br />
-  <a href="{{ file }}.html#design-note">Design Note: {{{ design_note }}}</a>
-  {{/ design_note }}
+  <a href="{{ chapter.file }}.html#design-note">Design Note: {{ chapter.design_note }}</a>
+  {{ end }}
   </li>
-{{/ chapters }}
+{{ end }}
 </ol>
-{{/ is_kindle }}
+{{ end }}

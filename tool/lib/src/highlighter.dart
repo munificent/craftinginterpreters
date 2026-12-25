@@ -84,6 +84,7 @@ void checkLineLength(String line) {
 
 const _maxLineLength = 67;
 
+// TODO: For the EPUB output, should use `code` tags instead of `span`.
 final Formatter _htmlFormatter = HtmlFormatter({
   Category.annotation: 'a',
   Category.comment: 'c',

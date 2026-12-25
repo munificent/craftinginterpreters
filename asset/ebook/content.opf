@@ -37,31 +37,31 @@
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml" />
     <item id="css" href="style.css" media-type="text/css" />
 
-{{# is_epub }}
+{{ if !is_kindle }}
     <item id="cover-page" href="cover.html" media-type="application/xhtml+xml" />
-{{/ is_epub }}
-{{# pages }}
-    <item id="{{ page }}" href="{{ page }}.html" media-type="application/xhtml+xml" />
-{{/ pages }}
+{{ end }}
+{{ for page in pages }}
+    <item id="{{ page.file }}" href="{{ page.file }}.html" media-type="application/xhtml+xml" />
+{{ end }}
 
-{{# images }}
-    <item id="{{ id }}" href="{{{ image }}}" media-type="image/png" />
-{{/ images }}
+{{ for image in images }}
+    <item id="{{ image.id }}" href="{{ image.path }}" media-type="image/png" />
+{{ end }}
   </manifest>
 
   <spine toc="ncx">
-{{# is_epub }}
+{{ if !is_kindle }}
     <itemref idref="cover-page" linear="no"/>
-{{/ is_epub }}
-{{# pages }}
-    <itemref idref="{{ page }}" />
-{{/ pages }}
+{{ end }}
+{{ for page in pages }}
+    <itemref idref="{{ page.file }}" />
+{{ end }}
   </spine>
 
   <guide>
-{{# is_epub }}
+{{ if !is_kindle }}
     <reference type="cover" title="Cover" href="cover.html" />
-{{/ is_epub }}
+{{ end }}
     <reference type="copyright-page" title="Copyright" href="copyright.html" />
     <reference type="acknowledgements" title="acknowledgements" href="acknowledgements.html" />
     <reference type="dedication" title="Dedication" href="dedication.html" />

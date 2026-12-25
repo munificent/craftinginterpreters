@@ -1,32 +1,32 @@
-/// Creates the data map and renders the Mustache templates to HTML.
+/// Creates the data map and renders the Betwixt templates.
 library;
 
 import 'dart:io';
 
-import 'package:mustache_template/mustache_template.dart';
+import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 
 import 'book.dart';
 import 'page.dart';
 import 'text.dart';
 
-/// Maintains the cache of loaded partials and allows rendering templates.
-class Mustache {
+/// Maintains the cache of compiled templates and provides data to them.
+class Templates {
   /// The directory where template files can be found.
   final String _templateDirectory;
 
   final Map<String, Template> _templates = {};
 
-  Mustache([String? templateDirectory])
-    : _templateDirectory = templateDirectory ?? p.join('asset', 'mustache');
+  Templates([String? templateDirectory])
+    : _templateDirectory = templateDirectory ?? p.join('asset', 'template');
 
-  String render(
+  Future<String> render(
     Book book,
     Page page,
     String body, {
     String? template,
     bool? isKindle,
-  }) {
+  }) async {
     var part = page.part?.title;
 
     var up = 'Table of Contents';
@@ -55,6 +55,8 @@ class Mustache {
       'Dedication',
     }.contains(page.title);
 
+    // TODO: Now that we're using Betwixt, we can probably simplify a lot of
+    // this and maybe also make some of it lazy.
     var data = <String, dynamic>{
       'is_chapter': part != null,
       'is_part': part == null && !isFrontmatter,
@@ -71,8 +73,6 @@ class Mustache {
       'design_note': page.designNote,
       'has_design_note': page.designNote != null,
       'has_challenges': page.hasChallenges,
-      'has_challenges_or_design_note':
-          page.hasChallenges || page.designNote != null,
       'has_number': page.numberString != '',
       'number': page.numberString,
       // Previous page.
@@ -92,7 +92,8 @@ class Mustache {
       'part_3': _makePartData(book, 2),
     };
 
-    return _load(template ?? page.template).renderString(data);
+    var compiled = await _load(template ?? page.template);
+    return compiled.render(data);
   }
 
   Map<String, dynamic> _makePartData(Book book, int partIndex) {
@@ -129,14 +130,24 @@ class Mustache {
     ];
   }
 
-  Template _load(String name) {
-    return _templates.putIfAbsent(name, () {
-      var path = p.join(_templateDirectory, '$name.html');
-      return Template(
-        File(path).readAsStringSync(),
-        name: path,
-        partialResolver: _load,
-      );
-    });
+  Future<Template> _load(String name) async {
+    var existing = _templates[name];
+    if (existing != null) return existing;
+
+    var path = p.join(_templateDirectory, '$name.html');
+    var template = await Template.compile(
+      File(path).readAsStringSync(),
+      path,
+      loader: (include) =>
+          File(p.join(_templateDirectory, '$include.html')).readAsString(),
+    );
+
+    // TODO: Better error handling.
+    if (template == null) {
+      throw Exception('Failed to compile template "$name".');
+    }
+
+    _templates[name] = template;
+    return template;
   }
 }

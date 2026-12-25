@@ -11,8 +11,8 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:tool/src/book.dart';
 import 'package:tool/src/format.dart';
 import 'package:tool/src/markdown/markdown.dart';
-import 'package:tool/src/mustache.dart';
 import 'package:tool/src/page.dart';
+import 'package:tool/src/templates.dart';
 import 'package:tool/src/term.dart' as term;
 import 'package:tool/src/text.dart';
 
@@ -35,7 +35,7 @@ final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 
 Future<void> main(List<String> arguments) async {
   _buildSass();
-  _buildPages();
+  await _buildPages();
 
   if (arguments.contains('--serve')) {
     await _runServer();
@@ -43,15 +43,15 @@ Future<void> main(List<String> arguments) async {
 }
 
 /// Process each Markdown file.
-void _buildPages({bool skipUpToDate = false}) {
+Future<void> _buildPages({bool skipUpToDate = false}) async {
   var watch = Stopwatch()..start();
   var book = Book();
-  var mustache = Mustache();
+  var templates = Templates();
 
   DateTime? dependenciesModified;
   if (skipUpToDate) {
     dependenciesModified = _mostRecentlyModified([
-      'asset/mustache/*.html',
+      'asset/template/*.html',
       'c/*.{c,h}',
       'java/**.java',
     ]);
@@ -61,9 +61,9 @@ void _buildPages({bool skipUpToDate = false}) {
   var codeLines = 0;
   var totalWords = 0;
   for (var page in book.pages) {
-    var metrics = _buildPage(
+    var metrics = await _buildPage(
       book,
-      mustache,
+      templates,
       page,
       dependenciesModified: dependenciesModified,
     );
@@ -82,12 +82,12 @@ void _buildPages({bool skipUpToDate = false}) {
   }
 }
 
-List<int> _buildPage(
+Future<List<int>> _buildPage(
   Book book,
-  Mustache mustache,
+  Templates templates,
   Page page, {
   DateTime? dependenciesModified,
-}) {
+}) async {
   // See if the HTML is up to date.
   if (dependenciesModified != null &&
       _isUpToDate(page.htmlPath, page.markdownPath, dependenciesModified)) {
@@ -121,7 +121,7 @@ List<int> _buildPage(
   }
 
   var body = renderMarkdown(book, page, page.lines, Format.web);
-  var output = mustache.render(book, page, body);
+  var output = await templates.render(book, page, body);
 
   // Turn aside markers in code into spans. In the empty span case, insert a
   // zero-width space because Chrome seems to lose the span's position if it has
@@ -199,7 +199,7 @@ Future<void> _runServer() async {
 
     // Refresh files that are being requested.
     if (extension == 'html') {
-      _buildPages(skipUpToDate: true);
+      await _buildPages(skipUpToDate: true);
     } else if (extension == 'css') {
       _buildSass(skipUpToDate: true);
     }

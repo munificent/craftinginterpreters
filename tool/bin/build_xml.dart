@@ -6,15 +6,15 @@ import 'package:tool/src/book.dart';
 import 'package:tool/src/format.dart';
 import 'package:tool/src/markdown/markdown.dart';
 import 'package:tool/src/markdown/xml_renderer.dart';
-import 'package:tool/src/mustache.dart';
 import 'package:tool/src/page.dart';
+import 'package:tool/src/templates.dart';
 import 'package:tool/src/term.dart' as term;
 
 /// Generate the XML used to import into InDesign.
 
 Future<void> main(List<String> arguments) async {
   var book = Book();
-  var mustache = Mustache();
+  var templates = Templates();
 
   await Directory(p.join('build', 'xml')).create(recursive: true);
 
@@ -23,7 +23,7 @@ Future<void> main(List<String> arguments) async {
 
     if (arguments.isNotEmpty && page.fileName != arguments.first) continue;
 
-    _buildPage(book, mustache, page);
+    _buildPage(book, templates, page);
   }
 
   // Output a minimal XML file that contains all tags used in the book.
@@ -32,7 +32,7 @@ Future<void> main(List<String> arguments) async {
       .writeAsStringSync('<chapter>\n${XmlRenderer.tagFileBuffer}\n</chapter>');
 }
 
-void _buildPage(Book book, Mustache mustache, Page page) {
+void _buildPage(Book book, Templates templates, Page page) {
   var xml = renderMarkdown(book, page, page.lines, Format.print);
 
   // Write the output.

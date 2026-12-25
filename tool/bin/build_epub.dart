@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:mustache_template/mustache.dart';
+import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
 
 import 'package:tool/src/book.dart';
 import 'package:tool/src/format.dart';
 import 'package:tool/src/markdown/markdown.dart';
-import 'package:tool/src/mustache.dart';
 import 'package:tool/src/page.dart';
+import 'package:tool/src/templates.dart';
 import 'package:tool/src/term.dart' as term;
 import 'package:tool/src/text.dart';
 
@@ -91,10 +91,10 @@ class EBookBuilder {
     await _buildToc();
 
     print('Pages');
-    var mustache = Mustache(p.join(_repoRoot, 'asset', 'ebook'));
+    var templates = Templates(p.join(_repoRoot, 'asset', 'ebook'));
     for (var page in _book.pages) {
       if (page.fileName == 'index') continue;
-      await _buildPage(mustache, page);
+      await _buildPage(templates, page);
     }
 
     print('Images and CSS');
@@ -116,14 +116,8 @@ class EBookBuilder {
   }
 
   Future<void> _buildManifest() async {
-    var pages = [
-      {'page': 'copyright'},
-      for (var page in _book.pages)
-        if (page.fileName != 'index') {'page': page.fileName},
-    ];
-
     var images = [
-      {'id': 'cover', 'image': 'image/cover.png'},
+      {'id': 'cover', 'path': 'image/cover.png'},
     ];
 
     for (var image in _imageFiles) {
@@ -131,14 +125,17 @@ class EBookBuilder {
       var id = p
           .withoutExtension(p.relative(path, from: 'image'))
           .replaceAll('/', '-');
-      images.add({'id': id, 'image': path});
+      images.add({'id': id, 'path': path});
     }
 
     await _render('content.opf', {
-      'pages': pages,
+      'pages': [
+        {'file': 'copyright'},
+        for (var page in _book.pages)
+          if (page.fileName != 'index') {'file': page.fileName},
+      ],
       'images': images,
       'is_kindle': _isKindle,
-      'is_epub': !_isKindle,
     });
   }
 
@@ -147,10 +144,10 @@ class EBookBuilder {
 
     Map<String, Object?> makeEntry(String title) {
       return {
-        'page': toFileName(title),
+        'file': toFileName(title),
         'title': title,
         'order': playOrder++,
-        'chapters': null,
+        'chapters': <Object?>[],
       };
     }
 
@@ -158,11 +155,9 @@ class EBookBuilder {
       var map = makeEntry(page.title);
 
       if (page.chapters.isNotEmpty) {
-        var chapters = <Map<String, Object?>>[];
-        for (var chapter in page.chapters) {
-          chapters.add(makePage(chapter));
-        }
-        map['chapters'] = chapters;
+        map['chapters'] = [
+          for (var chapter in page.chapters) makePage(chapter),
+        ];
       }
 
       return map;
@@ -177,7 +172,7 @@ class EBookBuilder {
     await _render('toc.ncx', {'pages': toc});
   }
 
-  Future<void> _buildPage(Mustache mustache, Page page) async {
+  Future<void> _buildPage(Templates templates, Page page) async {
     var html = renderMarkdown(_book, page, page.lines, Format.eBook);
 
     // EPUB files don't support aside tags so turn them into divs.
@@ -253,7 +248,7 @@ replace 1 line</div>
     // Write the output.
     await _write(
       '${page.fileName}.html',
-      mustache.render(_book, page, html, isKindle: _isKindle),
+      await templates.render(_book, page, html, isKindle: _isKindle),
     );
 
     if (page.isChapter) {
@@ -277,11 +272,11 @@ replace 1 line</div>
     const scssPath = 'asset/ebook/style.scss';
     // The SCSS file is actually a template so we can make some tweaks specific
     // to EPUB or Kindle.
-    var template = Template(await File(scssPath).readAsString());
-    var scss = template.renderString({
-      'is_epub': !_isKindle,
-      'is_kindle': _isKindle,
-    });
+    var template = (await Template.compile(
+      await File(scssPath).readAsString(),
+      scssPath,
+    ))!;
+    var scss = await template.render({'is_kindle': _isKindle});
 
     await _write(
       'style.css',
@@ -298,8 +293,11 @@ replace 1 line</div>
 
   Future<void> _render(String templatePath, Map<String, Object> data) async {
     var assetPath = p.join(_repoRoot, 'asset/ebook', templatePath);
-    var template = Template(await File(assetPath).readAsString());
-    await _write(templatePath, template.renderString(data));
+    var template = (await Template.compile(
+      await File(assetPath).readAsString(),
+      assetPath,
+    ))!;
+    await _write(templatePath, await template.render(data));
     print("${term.green('-')} $templatePath");
   }
 
