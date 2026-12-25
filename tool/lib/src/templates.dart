@@ -36,19 +36,23 @@ class Templates {
       up = 'Crafting Interpreters';
     }
 
-    var previousPage = book.adjacentPage(page, -1);
-    var nextPage = book.adjacentPage(page, 1);
-    String? nextType;
-    if (nextPage != null && nextPage.isChapter) {
-      nextType = 'Chapter';
-    } else if (nextPage != null && nextPage.isPart) {
-      nextType = 'Part';
+    Map<String, dynamic>? prev;
+    if (book.adjacentPage(page, -1) case var previousPage?) {
+      prev = {'file': previousPage.fileName, 'title': previousPage.title};
     }
 
-    var chapters = <Map<String, dynamic>>[];
-    if (page.isPart) {
-      chapters = _makeChapterList(page);
+    Map<String, dynamic>? next;
+    if (book.adjacentPage(page, 1) case var nextPage?) {
+      next = {
+        'file': nextPage.fileName,
+        'title': nextPage.title,
+        'type': nextPage.isChapter ? 'Chapter' : 'Part',
+      };
     }
+
+    var chapters = <Map<String, dynamic>>[
+      if (page.isPart) ..._makeChapterList(page),
+    ];
 
     var isFrontmatter = const {
       'Acknowledgements',
@@ -68,22 +72,21 @@ class Templates {
       'title': page.title,
       'part': part,
       'body': body,
-      'sections': _makeSections(page),
+      'sections': [
+        for (var header in page.headers.values)
+          if (!header.isSpecial && header.level == 2)
+            {
+              'name': header.name,
+              'anchor': header.anchor,
+              'index': header.headerIndex,
+            },
+      ],
       'chapters': chapters,
       'design_note': page.designNote,
-      'has_design_note': page.designNote != null,
       'has_challenges': page.hasChallenges,
-      'has_number': page.numberString != '',
       'number': page.numberString,
-      // Previous page.
-      'has_prev': previousPage != null,
-      'prev': previousPage?.title,
-      'prev_file': previousPage?.fileName,
-      // Next page.
-      'has_next': nextPage != null,
-      'next': nextPage?.title,
-      'next_file': nextPage?.fileName,
-      'next_type': nextType,
+      'prev': prev,
+      'next': next,
       'up': up,
       'up_file': toFileName(up),
       // TODO: Only need this for contents page.
@@ -115,18 +118,6 @@ class Templates {
           'file': chapter.fileName,
           'design_note': chapter.designNote?.replaceAll("'", '&rsquo;'),
         },
-    ];
-  }
-
-  List<Map<String, dynamic>> _makeSections(Page page) {
-    return <Map<String, dynamic>>[
-      for (var header in page.headers.values)
-        if (!header.isSpecial && header.level == 2)
-          {
-            'name': header.name,
-            'anchor': header.anchor,
-            'index': header.headerIndex,
-          },
     ];
   }
 
