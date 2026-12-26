@@ -4,9 +4,12 @@ import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
 import 'package:mime_type/mime_type.dart';
 import 'package:path/path.dart' as p;
-import 'package:sass/sass.dart' as sass;
+import 'package:percolator/file_asset.dart';
+import 'package:percolator/percolator.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
+import 'package:tool/src/builder/output_file_builder.dart';
+import 'package:tool/src/builder/sass_builder.dart';
 import 'package:tool/src/markdown/markdown.dart';
 import 'package:tool/src/model/book.dart';
 import 'package:tool/src/model/format.dart';
@@ -33,7 +36,7 @@ final _asideCommentPattern = RegExp(r' +// \[([-a-z0-9]+)\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 
 Future<void> main(List<String> arguments) async {
-  _buildSass();
+  await _buildSass();
   await _buildPages();
 
   if (arguments.contains('--serve')) {
@@ -166,28 +169,16 @@ Future<List<int>> _buildPage(
 }
 
 /// Process each SASS file.
-void _buildSass({bool skipUpToDate = false}) {
-  var moduleModified = _mostRecentlyModified(['asset/sass/*.scss']);
+Future<void> _buildSass() async {
+  var graph = Graph([SassBuilder(), OutputFileBuilder()]);
 
-  for (var source in Glob('asset/*.scss').listSync()) {
+  for (var source in Glob('asset/sass/**.scss').listSync()) {
     var scssPath = p.normalize(source.path);
-    var cssPath = p.join(
-      'site',
-      '${p.basenameWithoutExtension(source.path)}.css',
-    );
-
-    if (skipUpToDate && _isUpToDate(cssPath, scssPath, moduleModified)) {
-      continue;
-    }
-
-    var output = sass.compileToResult(
-      scssPath,
-      color: true,
-      style: sass.OutputStyle.expanded,
-    );
-    File(cssPath).writeAsStringSync(output.css);
-    print("${term.green('-')} $cssPath");
+    var file = FileAsset(File(scssPath));
+    graph.addAsset(file.path, file);
   }
+
+  await graph.build();
 }
 
 Future<void> _runServer() async {
@@ -200,7 +191,7 @@ Future<void> _runServer() async {
     if (extension == 'html') {
       await _buildPages(skipUpToDate: true);
     } else if (extension == 'css') {
-      _buildSass(skipUpToDate: true);
+      await _buildSass();
     }
 
     try {
