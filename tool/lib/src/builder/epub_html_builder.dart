@@ -134,13 +134,7 @@ replace 1 line</div>
     var template = context.input<Template>(
       Key('template/${bookPage.template}.html'),
     );
-    var data = buildTemplateData(
-      context,
-      bookPage,
-      page,
-      body,
-      kindle: _media == .kindle,
-    );
+    var data = buildTemplateData(context, bookPage, page, body, _media);
     var output = await template.render(data);
 
     // Write the output.

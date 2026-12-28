@@ -1,6 +1,7 @@
 import 'package:percolator/percolator.dart';
 
 import 'model/book2.dart';
+import 'model/medium.dart';
 import 'model/page2.dart';
 import 'util/text.dart';
 
@@ -8,11 +9,9 @@ Map<String, dynamic> buildTemplateData(
   BuildContext context,
   BookPage bookPage,
   Page2 page,
-  String body, {
-  // TODO: A three-state boolean is hacky. Make Format have separate values
-  // for EPUB and Kindle?
-  bool? kindle,
-}) {
+  String body,
+  Medium medium,
+) {
   // TODO: Move this logic into BookPage?
   var up = 'Table of Contents';
   if (bookPage case ChapterPage(:var part)) {
@@ -45,9 +44,9 @@ Map<String, dynamic> buildTemplateData(
     'is_chapter': bookPage is ChapterPage,
     'is_part': bookPage is PartPage,
     'is_frontmatter': bookPage is MatterPage,
-    if (kindle != null) ...<String, dynamic>{
-      'is_epub': !kindle,
-      'is_kindle': kindle,
+    if (medium.isEBook) ...<String, dynamic>{
+      'is_epub': medium == .ePub,
+      'is_kindle': medium == .kindle,
     },
     'title': bookPage.title,
     'part': bookPage is ChapterPage ? bookPage.part.title : null,

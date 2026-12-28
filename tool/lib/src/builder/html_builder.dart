@@ -73,7 +73,7 @@ class HtmlBuilder extends Builder<Page2> {
     var template = context.input<Template>(
       Key('template/${bookPage.template}.html'),
     );
-    var data = buildTemplateData(context, bookPage, page, body);
+    var data = buildTemplateData(context, bookPage, page, body, Medium.web);
     var output = await template.render(data);
 
     // Turn aside markers in code into spans. In the empty span case, insert a
