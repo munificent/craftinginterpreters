@@ -53,6 +53,7 @@ CodeTag2 _createCodeTag(
 // TODO: Name.
 /// The data for a page parsed from the Markdown source.
 class Page2 {
+  final BookPage bookPage;
   final List<String> lines;
   final Map<String, Heading> headings;
   final bool hasChallenges;
@@ -64,7 +65,8 @@ class Page2 {
 
   /// Parses the contents of the Markdown file for [page] to extract its metadata,
   /// code tags, section headings, etc.
-  factory parse(BookPage page, List<String> lines) {
+  factory parse(String fileName, List<String> lines) {
+    var bookPage = Book2.instance.findPage(fileName);
     var headings = <String, Heading>{};
     var codeTagsByName = <String, CodeTag2>{};
     String? designNote;
@@ -78,7 +80,7 @@ class Page2 {
 
       if (_codePattern.firstMatch(line) case var match?) {
         var codeTag = _createCodeTag(
-          page,
+          bookPage,
           codeTagsByName.length,
           match[1]!,
           match[3],
@@ -127,10 +129,18 @@ class Page2 {
     //      error_markdown += "**Error: {}**\n\n".format(error)
     //    contents = error_markdown + contents
     //
-    return Page2._(lines, headings, hasChallenges, designNote, codeTagsByName);
+    return Page2._(
+      bookPage,
+      lines,
+      headings,
+      hasChallenges,
+      designNote,
+      codeTagsByName,
+    );
   }
 
   Page2._(
+    this.bookPage,
     this.lines,
     this.headings,
     this.hasChallenges,

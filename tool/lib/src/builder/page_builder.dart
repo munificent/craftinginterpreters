@@ -20,8 +20,7 @@ class PageBuilder extends Builder<StringAsset> {
     var markdownContent = await markdownFile.readString();
     var lines = markdownContent.split('\n');
 
-    var bookPage = Book2.instance.findPage(key.basenameWithoutExtension);
-    var page = Page2.parse(bookPage, lines);
+    var page = Page2.parse(key.basenameWithoutExtension, lines);
 
     var pageKey = Key.join('page', key.basenameWithoutExtension);
     context.output(pageKey, page);

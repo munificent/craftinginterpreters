@@ -12,14 +12,13 @@ import 'inline_syntax.dart';
 import 'xml_renderer.dart';
 
 String renderMarkdown(
-  BookPage bookPage,
   Page2 page,
   Medium media,
   Map<CodeTag2, Snippet2> snippets,
 ) {
   var document = Document(
     blockSyntaxes: [
-      BookHeadingSyntax(bookPage, page, media),
+      BookHeadingSyntax(page, media),
       CodeTagBlockSyntax(page, media, snippets),
       HighlightedCodeBlockSyntax(media),
     ],

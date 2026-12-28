@@ -48,17 +48,15 @@ class EpubHtmlBuilder extends Builder<Page2> {
   Future<void> build(BuildContext context, Key key, Page2 page) async {
     print('build ebook html for $key');
 
-    var bookPage = Book2.instance.findPage(key.basenameWithoutExtension);
-
     // Look up all the snippets.
     var snippets = <CodeTag2, Snippet2>{
       for (var codeTag in page.codeTags.values)
         codeTag: context.input<Snippet2>(
-          Key.join('snippet', bookPage.fileName, codeTag.name),
+          Key.join('snippet', page.bookPage.fileName, codeTag.name),
         ),
     };
 
-    var body = renderMarkdown(bookPage, page, _media, snippets);
+    var body = renderMarkdown(page, _media, snippets);
 
     // EPUB files don't support aside tags so turn them into divs.
     body = body.replaceAll(_asidePattern, '<div class="aside">');
@@ -82,7 +80,7 @@ class EpubHtmlBuilder extends Builder<Page2> {
     );
 
     // Hack. Fix the example snippet in the intro.
-    if (bookPage.fileName == 'introduction') {
+    if (page.bookPage.fileName == 'introduction') {
       const introSnippet =
           '''<div class="codehilite"><pre class="insert-before">
       default:
@@ -132,9 +130,9 @@ replace 1 line</div>
 
     // Write the output.
     var template = context.input<Template>(
-      Key('template/${bookPage.template}.html'),
+      Key('template/${page.bookPage.template}.html'),
     );
-    var data = buildTemplateData(context, bookPage, page, body, _media);
+    var data = buildTemplateData(context, page, body, _media);
     var output = await template.render(data);
 
     // Write the output.

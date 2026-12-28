@@ -7,26 +7,25 @@ import 'util/text.dart';
 
 Map<String, dynamic> buildTemplateData(
   BuildContext context,
-  BookPage bookPage,
   Page2 page,
   String body,
   Medium medium,
 ) {
   // TODO: Move this logic into BookPage?
   var up = 'Table of Contents';
-  if (bookPage case ChapterPage(:var part)) {
+  if (page.bookPage case ChapterPage(:var part)) {
     up = part.title;
-  } else if (bookPage.title == 'Table of Contents') {
+  } else if (page.bookPage.title == 'Table of Contents') {
     up = 'Crafting Interpreters';
   }
 
   Map<String, dynamic>? prev;
-  if (Book2.instance.adjacentPage(bookPage, -1) case var previousPage?) {
+  if (Book2.instance.adjacentPage(page.bookPage, -1) case var previousPage?) {
     prev = {'file': previousPage.fileName, 'title': previousPage.title};
   }
 
   Map<String, dynamic>? next;
-  if (Book2.instance.adjacentPage(bookPage, 1) case var nextPage?) {
+  if (Book2.instance.adjacentPage(page.bookPage, 1) case var nextPage?) {
     next = {
       'file': nextPage.fileName,
       'title': nextPage.title,
@@ -35,21 +34,25 @@ Map<String, dynamic> buildTemplateData(
   }
 
   var chapters = <Map<String, dynamic>>[
-    if (bookPage is PartPage) ..._makeChapterList(context, bookPage),
+    if (page.bookPage case PartPage partPage)
+      ..._makeChapterList(context, partPage),
   ];
 
   // TODO: Now that we're using Betwixt, we can probably simplify a lot of
   // this and maybe also make some of it lazy.
   var data = <String, dynamic>{
-    'is_chapter': bookPage is ChapterPage,
-    'is_part': bookPage is PartPage,
-    'is_frontmatter': bookPage is MatterPage,
+    'is_chapter': page.bookPage is ChapterPage,
+    'is_part': page.bookPage is PartPage,
+    'is_frontmatter': page.bookPage is MatterPage,
     if (medium.isEBook) ...<String, dynamic>{
       'is_epub': medium == .ePub,
       'is_kindle': medium == .kindle,
     },
-    'title': bookPage.title,
-    'part': bookPage is ChapterPage ? bookPage.part.title : null,
+    'title': page.bookPage.title,
+    'part': page.bookPage is ChapterPage
+        // TODO: Ugly.
+        ? (page.bookPage as ChapterPage).part.title
+        : null,
     'body': body,
     'sections': [
       for (var heading in page.headings.values)
@@ -63,7 +66,7 @@ Map<String, dynamic> buildTemplateData(
     'chapters': chapters,
     'design_note': page.designNote,
     'has_challenges': page.hasChallenges,
-    'number': bookPage.number,
+    'number': page.bookPage.number,
     'prev': prev,
     'next': next,
     'up': up,

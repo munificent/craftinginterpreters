@@ -5,7 +5,6 @@ import 'package:percolator/percolator.dart';
 
 import '../book_data.dart';
 import '../markdown/markdown.dart';
-import '../model/book2.dart';
 import '../model/code_tag2.dart';
 import '../model/medium.dart';
 import '../model/page2.dart';
@@ -33,7 +32,6 @@ class HtmlBuilder extends Builder<Page2> {
   @override
   Future<void> build(BuildContext context, Key key, Page2 page) async {
     print('build html for $key');
-    var bookPage = Book2.instance.findPage(key.basenameWithoutExtension);
 
     // var proseCount = 0;
     // var codeLineCount = 0;
@@ -65,15 +63,15 @@ class HtmlBuilder extends Builder<Page2> {
     var snippets = <CodeTag2, Snippet2>{
       for (var codeTag in page.codeTags.values)
         codeTag: context.input<Snippet2>(
-          Key.join('snippet', bookPage.fileName, codeTag.name),
+          Key.join('snippet', page.bookPage.fileName, codeTag.name),
         ),
     };
 
-    var body = renderMarkdown(bookPage, page, Medium.web, snippets);
+    var body = renderMarkdown(page, Medium.web, snippets);
     var template = context.input<Template>(
-      Key('template/${bookPage.template}.html'),
+      Key('template/${page.bookPage.template}.html'),
     );
-    var data = buildTemplateData(context, bookPage, page, body, Medium.web);
+    var data = buildTemplateData(context, page, body, Medium.web);
     var output = await template.render(data);
 
     // Turn aside markers in code into spans. In the empty span case, insert a
