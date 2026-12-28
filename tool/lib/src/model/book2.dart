@@ -48,9 +48,9 @@ class Book2 {
   static final instance = Book2._();
 
   final List<PartPage> parts = [];
-  // final List<Page> frontmatter = [];
+  final List<MatterPage> frontmatter = [];
 
-  final List<BookPage> _orderedPages = [];
+  final List<BookPage> pages = [];
   final Map<String, BookPage> _pagesByFilename = {};
 
   Book2._() {
@@ -106,6 +106,7 @@ class Book2 {
             _pagesByFilename.length,
           );
           _addPage(matterPage);
+          frontmatter.add(matterPage);
         }
       }
     }
@@ -121,15 +122,15 @@ class Book2 {
   /// Gets the [BookPage] [offset] pages before or after this one.
   BookPage? adjacentPage(BookPage start, int offset) {
     var index = start.orderIndex + offset;
-    if (index < 0 || index >= _orderedPages.length) return null;
-    return _orderedPages[index];
+    if (index < 0 || index >= pages.length) return null;
+    return pages[index];
   }
 
   void _addPage(BookPage page) {
-    assert(_orderedPages.length == page.orderIndex);
+    assert(pages.length == page.orderIndex);
 
     _pagesByFilename[page.fileName] = page;
-    _orderedPages.add(page);
+    pages.add(page);
   }
 }
 

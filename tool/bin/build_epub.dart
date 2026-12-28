@@ -4,9 +4,8 @@ import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
 import 'package:tool/src/build_graph.dart';
-import 'package:tool/src/model/book.dart';
+import 'package:tool/src/model/book2.dart';
 import 'package:tool/src/model/format.dart';
-import 'package:tool/src/model/page.dart';
 import 'package:tool/src/util/term.dart' as term;
 import 'package:tool/src/util/text.dart';
 
@@ -41,7 +40,6 @@ Future<void> main(List<String> arguments) async {
 class EBookBuilder {
   /// If false, then building EPUB.
   final bool _isKindle;
-  final Book _book = Book();
 
   EBookBuilder({required this._isKindle});
 
@@ -108,7 +106,7 @@ class EBookBuilder {
     await _render('content.opf', {
       'pages': [
         {'file': 'copyright'},
-        for (var page in _book.pages)
+        for (var page in Book2.instance.pages)
           if (page.fileName != 'index') {'file': page.fileName},
       ],
       'images': images,
@@ -128,10 +126,10 @@ class EBookBuilder {
       };
     }
 
-    Map<String, Object?> makePage(Page page) {
+    Map<String, Object?> makePage(BookPage page) {
       var map = makeEntry(page.title);
 
-      if (page.chapters.isNotEmpty) {
+      if (page is PartPage) {
         map['chapters'] = [
           for (var chapter in page.chapters) makePage(chapter),
         ];
@@ -142,9 +140,9 @@ class EBookBuilder {
 
     var toc = <Map<String, Object?>>[
       if (!_isKindle) makeEntry('Cover'),
-      for (var page in _book.frontmatter)
+      for (var page in Book2.instance.frontmatter)
         if (page.fileName != 'index') makePage(page),
-      for (var part in _book.parts) makePage(part),
+      for (var part in Book2.instance.parts) makePage(part),
     ];
     await _render('toc.ncx', {'pages': toc});
   }

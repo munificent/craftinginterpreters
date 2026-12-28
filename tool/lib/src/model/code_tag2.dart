@@ -1,7 +1,4 @@
-import '../util/ordering.dart';
-
-// TODO: Not sure if still need ordering.
-class CodeTag2 with Ordering<CodeTag2> implements Comparable<CodeTag2> {
+class CodeTag2 implements Comparable<CodeTag2> {
   final String name;
 
   // TODO: Can we get rid of this?
