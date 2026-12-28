@@ -3,13 +3,19 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:percolator/percolator.dart';
+import 'package:tool/src/model/format.dart';
 import 'package:tool/src/util/term.dart' as term;
 
 /// Writes assets to disk.
 class OutputFileBuilder extends Builder<Object> {
   final String _outputDirectory;
 
-  OutputFileBuilder(this._outputDirectory);
+  OutputFileBuilder(Format format, {bool? kindle})
+    : _outputDirectory = switch (format) {
+        .web => 'site',
+        .print => 'build/xml',
+        .eBook => kindle! ? 'build/kindle' : 'build/epub',
+      };
 
   @override
   bool matches(Key key, Object asset) => key.isWithin(_outputDirectory);

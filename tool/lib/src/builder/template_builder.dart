@@ -1,18 +1,27 @@
 import 'package:betwixt/betwixt.dart';
 import 'package:percolator/percolator.dart';
 import 'package:source_span/source_span.dart';
+import 'package:tool/src/model/format.dart' show Format;
 
 /// Parses a Betwixt HTML file to a [Template].
 class TemplateBuilder extends Builder<StringAsset> {
+  final String _templateDirectory;
+
+  TemplateBuilder(Format format)
+    : _templateDirectory = switch (format) {
+        .print || .web => 'asset/template',
+        .eBook => 'asset/ebook',
+      };
+
   @override
   bool matches(Key key, StringAsset _) =>
-      key.isWithin('asset/template') && key.hasExtension('html');
+      key.isWithin(_templateDirectory) && key.hasExtension('html');
 
   @override
   Future<void> build(BuildContext context, Key key, StringAsset asset) async {
     Future<String> readInclude(String name) {
       var includeSource = context.input<StringAsset>(
-        Key.join('asset', 'template', '$name.html'),
+        Key.join(_templateDirectory, '$name.html'),
       );
       return includeSource.readString();
     }
@@ -25,7 +34,7 @@ class TemplateBuilder extends Builder<StringAsset> {
     );
 
     if (template != null) {
-      var outputKey = Key.join('template', key.relativeTo('asset/template'));
+      var outputKey = Key.join('template', key.relativeTo(_templateDirectory));
       context.output(outputKey, template);
     }
   }

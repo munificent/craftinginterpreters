@@ -3,11 +3,10 @@ import 'dart:io';
 import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
-import 'package:tool/src/markdown/markdown.dart';
+import 'package:tool/src/build_graph.dart';
 import 'package:tool/src/model/book.dart';
 import 'package:tool/src/model/format.dart';
 import 'package:tool/src/model/page.dart';
-import 'package:tool/src/templates.dart';
 import 'package:tool/src/util/term.dart' as term;
 import 'package:tool/src/util/text.dart';
 
@@ -33,27 +32,6 @@ final _imageFiles = Directory(p.join(_repoRoot, 'site/image'))
     .whereType<File>()
     .toList();
 
-final _asidePattern = RegExp(
-  r'<aside name="[a-z0-9-]+"( class="[a-z0-9-]+")?>',
-);
-
-/// Aside comment marker in highlighted code.
-final _asideHighlightedCommentPattern = RegExp(
-  r' ?<code class="c">// \[([-a-z0-9]+)\] *</code>',
-);
-
-/// Aside comment marker in highlighted code with a comment too.
-final _asideHighlightedWithCommentPattern = RegExp(
-  r' ?<code class="c">// (.+) \[[-a-z0-9]+\] *</code>',
-);
-
-/// Aside comment marker in context lines which are not syntax highlighted.
-final _asideCommentPattern = RegExp(r' +// \[[-a-z0-9]+\]');
-
-/// Aside comment marker in context lines which are not syntax highlighted with
-/// a comment too.
-final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
-
 /// Generate the EPUB and Kindle eBooks.
 Future<void> main(List<String> arguments) async {
   var builder = EBookBuilder(isKindle: arguments.contains('kindle'));
@@ -77,6 +55,8 @@ class EBookBuilder {
     if (await buildDir.exists()) await buildDir.delete(recursive: true);
     await buildDir.create(recursive: true);
 
+    // TODO: Migrate more of this to use Percolator.
+
     print('Metadata');
     await _write('mimetype', 'application/epub+zip');
     await _copy('asset/ebook/container.xml', 'META-INF/container.xml');
@@ -90,11 +70,9 @@ class EBookBuilder {
     await _buildToc();
 
     print('Pages');
-    var templates = Templates(p.join(_repoRoot, 'asset', 'ebook'));
-    for (var page in _book.pages) {
-      if (page.fileName == 'index') continue;
-      await _buildPage(templates, page);
-    }
+    var graph = BuildGraph(Format.eBook, kindle: _isKindle);
+    await graph.initialize();
+    await graph.build();
 
     print('Images and CSS');
     await _copyImages();
@@ -171,94 +149,6 @@ class EBookBuilder {
     await _render('toc.ncx', {'pages': toc});
   }
 
-  Future<void> _buildPage(Templates templates, Page page) async {
-    var html = renderMarkdown(_book, page, page.lines, Format.eBook);
-
-    // EPUB files don't support aside tags so turn them into divs.
-    html = html.replaceAll(_asidePattern, '<div class="aside">');
-    html = html.replaceAll('</aside>', '</div>');
-
-    // Discard spans since they aren't used.
-    // TODO: Hoist regex.
-    html = html.replaceAllMapped(
-      RegExp(
-        r'<span\s+name="[a-z0-9-]+">(.*?)</span>',
-        multiLine: true,
-        dotAll: true,
-      ),
-      (match) => match[1]!,
-    );
-
-    // Wrap <img> tags in paragraphs if they aren't already.
-    html = html.replaceAllMapped(
-      RegExp(r'</(\w+)>\s*(<img(.*?)>)\s*<', multiLine: true),
-      (match) => '</${match[1]}><p>${match[2]}</p><',
-    );
-
-    // Hack. Fix the example snippet in the intro.
-    if (page.fileName == 'introduction') {
-      const introSnippet =
-          '''<div class="codehilite"><pre class="insert-before">
-      default:
-</pre><div class="source-file"><em>lox/Scanner.java</em><br>
-in <em>scanToken</em>()<br>
-replace 1 line</div>
-<pre class="insert">
-        <span class="k">if</span> (<span class="i">isDigit</span>(<span class="i">c</span>)) {
-          <span class="i">number</span>();
-        } <span class="k">else</span> {
-          <span class="t">Lox</span>.<span class="i">error</span>(<span class="i">line</span>, <span class="s">&quot;Unexpected character.&quot;</span>);
-        }
-</pre><pre class="insert-after">
-        break;
-</pre></div>
-<div class="source-file-narrow"><em>lox/Scanner.java</em>, in <em>scanToken</em>(), replace 1 line</div>''';
-      if (!html.contains(introSnippet)) {
-        throw Exception('Could not find intro snippet in introduction.');
-      }
-
-      html = html.replaceAll(
-        introSnippet,
-        '''<div class="codehilite"><pre class="insert-before">      default:
-</pre><pre class="insert">        <code class="k">if</code> (<code class="i">isDigit</code>(<code class="i">c</code>)) {
-          <code class="i">number</code>();
-        } <code class="k">else</code> {
-          <code class="t">Lox</code>.<code class="i">error</code>(<code class="i">line</code>, <code class="s">&quot;Unexpected character.&quot;</code>);
-        }
-</pre><pre class="insert-after">        break;
-</pre></div>
-<div class="source-file-narrow"><em>lox/Scanner.java</em>, in <em>scanToken</em>(), replace 1 line</div>
-''',
-      );
-    }
-
-    // Fix spans in code comments.
-    html = html.replaceAll(_asideHighlightedCommentPattern, '');
-    html = html.replaceAllMapped(
-      _asideHighlightedWithCommentPattern,
-      (match) => '<code class="c">// ${match[1]}</code>',
-    );
-    html = html.replaceAll(_asideCommentPattern, '');
-    html = html.replaceAllMapped(
-      _asideWithCommentPattern,
-      (match) => '<code>// ${match[1]}</code>',
-    );
-
-    // Write the output.
-    await _write(
-      '${page.fileName}.html',
-      await templates.render(_book, page, html, isKindle: _isKindle),
-    );
-
-    if (page.isChapter) {
-      print("  ${term.green('-')} ${page.numberString}. ${page.title}");
-    } else if (page.numberString.isNotEmpty) {
-      print("${term.green('-')} ${page.numberString}. ${page.title}");
-    } else {
-      print("${term.green('-')} ${page.title}");
-    }
-  }
-
   Future<void> _copyImages() async {
     await _copy('asset/ebook/cover-$_format.png', 'image/cover.png');
     for (var image in _imageFiles) {
@@ -268,6 +158,7 @@ replace 1 line</div>
   }
 
   Future<void> _buildCss() async {
+    // TODO: Build this using Percolator.
     const scssPath = 'asset/ebook/style.scss';
     // The SCSS file is actually a template so we can make some tweaks specific
     // to EPUB or Kindle.
@@ -282,7 +173,7 @@ replace 1 line</div>
       sass
           .compileStringToResult(
             scss,
-            url: scssPath,
+            url: Uri.file(p.absolute(scssPath)),
             color: true,
             style: sass.OutputStyle.expanded,
           )

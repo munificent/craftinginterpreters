@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:percolator/file_asset.dart';
 import 'package:percolator/percolator.dart';
 
+import 'builder/epub_html_builder.dart';
 import 'builder/html_builder.dart';
 import 'builder/output_file_builder.dart';
 import 'builder/page_builder.dart';
@@ -18,15 +19,19 @@ import 'model/format.dart';
 class BuildGraph {
   final Graph _graph;
 
-  factory(Format format) {
+  // TODO: Merge kindle parameter with format.
+  factory(Format format, {bool? kindle}) {
     var builders = [
-      TemplateBuilder(),
+      TemplateBuilder(format),
       PageBuilder(),
       SourceFileBuilder(),
       SassBuilder(),
-      if (format == Format.web) HtmlBuilder(),
-      if (format == Format.print) XmlBuilder(),
-      OutputFileBuilder(format == Format.print ? 'build/xml' : 'site'),
+      switch (format) {
+        .web => HtmlBuilder(),
+        .print => XmlBuilder(),
+        .eBook => EpubHtmlBuilder(kindle!),
+      },
+      OutputFileBuilder(format, kindle: kindle),
     ];
 
     return BuildGraph._(builders);
@@ -36,6 +41,7 @@ class BuildGraph {
 
   Future<void> initialize() async {
     var globs = [
+      'asset/ebook/**.html',
       'asset/sass/**.scss',
       'asset/template/**.html',
       'book/**.md',
