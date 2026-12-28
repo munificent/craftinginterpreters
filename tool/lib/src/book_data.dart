@@ -20,12 +20,12 @@ Map<String, dynamic> buildTemplateData(
   }
 
   Map<String, dynamic>? prev;
-  if (Book2.instance.adjacentPage(page.bookPage, -1) case var previousPage?) {
+  if (Book2.adjacentPage(page.bookPage, -1) case var previousPage?) {
     prev = {'file': previousPage.fileName, 'title': previousPage.title};
   }
 
   Map<String, dynamic>? next;
-  if (Book2.instance.adjacentPage(page.bookPage, 1) case var nextPage?) {
+  if (Book2.adjacentPage(page.bookPage, 1) case var nextPage?) {
     next = {
       'file': nextPage.fileName,
       'title': nextPage.title,
@@ -77,7 +77,7 @@ Map<String, dynamic> buildTemplateData(
     // page depend on every other page even though only the TOC page actually
     // uses this. This giant map should become a class that lazily looks stuff
     // up.
-    for (var i = 0; i < Book2.instance.parts.length; i++)
+    for (var i = 0; i < Book2.parts.length; i++)
       'part_${i + 1}': _makePartData(context, i),
   };
 
@@ -85,7 +85,7 @@ Map<String, dynamic> buildTemplateData(
 }
 
 Map<String, dynamic> _makePartData(BuildContext context, int partIndex) {
-  var partPage = Book2.instance.parts[partIndex];
+  var partPage = Book2.parts[partIndex];
 
   return {
     'title': partPage.title,

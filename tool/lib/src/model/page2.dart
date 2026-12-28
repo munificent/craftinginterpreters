@@ -66,7 +66,7 @@ class Page2 {
   /// Parses the contents of the Markdown file for [page] to extract its metadata,
   /// code tags, section headings, etc.
   factory parse(String fileName, List<String> lines) {
-    var bookPage = Book2.instance.findPage(fileName);
+    var bookPage = Book2.findPage(fileName);
     var headings = <String, Heading>{};
     var codeTagsByName = <String, CodeTag2>{};
     String? designNote;

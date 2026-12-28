@@ -1,6 +1,5 @@
 import 'package:markdown/markdown.dart' hide HtmlRenderer;
 
-import '../model/book2.dart';
 import '../model/code_tag2.dart';
 import '../model/medium.dart';
 import '../model/page2.dart';

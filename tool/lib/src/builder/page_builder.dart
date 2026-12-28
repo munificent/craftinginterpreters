@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:percolator/percolator.dart';
 
-import '../model/book2.dart';
 import '../model/page2.dart';
 
 /// Generates [Page2] assets for each Markdown file.

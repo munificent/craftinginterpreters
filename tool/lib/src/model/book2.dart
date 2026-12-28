@@ -42,15 +42,34 @@ const _tableOfContents = {
   'Backmatter': ['Appendix I', 'Appendix II'],
 };
 
-/// The contents of the Markdown and source files for the book, loaded and
-/// parsed.
+// TODO: Better names for all this.
+/// The hard-coded metadata about the book that is encoded directly in the
+/// source code here: the table of contents, chapter order, etc.
 class Book2 {
-  static final instance = Book2._();
+  static List<PartPage> get parts => _instance._parts;
+  static List<MatterPage> get frontmatter => _instance._frontmatter;
+  static List<BookPage> get pages => _instance._pages;
 
-  final List<PartPage> parts = [];
-  final List<MatterPage> frontmatter = [];
+  static BookPage findPage(String fileName) {
+    var page = _instance._pagesByFilename[fileName];
+    if (page != null) return page;
 
-  final List<BookPage> pages = [];
+    throw ArgumentError('No page matching filename "$fileName".');
+  }
+
+  /// Gets the [BookPage] [offset] pages before or after this one.
+  static BookPage? adjacentPage(BookPage start, int offset) {
+    var index = start.orderIndex + offset;
+    if (index < 0 || index >= _instance._pages.length) return null;
+    return _instance._pages[index];
+  }
+
+  /// The lazy-initialized singleton instance.
+  static final _instance = Book2._();
+
+  final List<PartPage> _parts = [];
+  final List<MatterPage> _frontmatter = [];
+  final List<BookPage> _pages = [];
   final Map<String, BookPage> _pagesByFilename = {};
 
   Book2._() {
@@ -73,7 +92,7 @@ class Book2 {
       if (partTitle != '') {
         partPage = PartPage(partNumber, partTitle, _pagesByFilename.length);
         _addPage(partPage);
-        parts.add(partPage);
+        _parts.add(partPage);
       }
 
       for (var pageTitle in _tableOfContents[partTitle]!) {
@@ -106,31 +125,17 @@ class Book2 {
             _pagesByFilename.length,
           );
           _addPage(matterPage);
-          frontmatter.add(matterPage);
+          _frontmatter.add(matterPage);
         }
       }
     }
   }
 
-  BookPage findPage(String fileName) {
-    var page = _pagesByFilename[fileName];
-    if (page != null) return page;
-
-    throw ArgumentError('No page matching filename "$fileName".');
-  }
-
-  /// Gets the [BookPage] [offset] pages before or after this one.
-  BookPage? adjacentPage(BookPage start, int offset) {
-    var index = start.orderIndex + offset;
-    if (index < 0 || index >= pages.length) return null;
-    return pages[index];
-  }
-
   void _addPage(BookPage page) {
-    assert(pages.length == page.orderIndex);
+    assert(_pages.length == page.orderIndex);
 
     _pagesByFilename[page.fileName] = page;
-    pages.add(page);
+    _pages.add(page);
   }
 }
 

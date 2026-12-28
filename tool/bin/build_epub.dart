@@ -106,7 +106,7 @@ class EBookBuilder {
     await _render('content.opf', {
       'pages': [
         {'file': 'copyright'},
-        for (var page in Book2.instance.pages)
+        for (var page in Book2.pages)
           if (page.fileName != 'index') {'file': page.fileName},
       ],
       'images': images,
@@ -140,9 +140,9 @@ class EBookBuilder {
 
     var toc = <Map<String, Object?>>[
       if (!_isKindle) makeEntry('Cover'),
-      for (var page in Book2.instance.frontmatter)
+      for (var page in Book2.frontmatter)
         if (page.fileName != 'index') makePage(page),
-      for (var part in Book2.instance.parts) makePage(part),
+      for (var part in Book2.parts) makePage(part),
     ];
     await _render('toc.ncx', {'pages': toc});
   }
