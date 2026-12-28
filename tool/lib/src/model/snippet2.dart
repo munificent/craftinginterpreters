@@ -8,7 +8,6 @@ class Snippet2 {
   Location get location => _location!;
   Location? _location;
 
-  // TODO: Do something with this.
   Location? get precedingLocation => _precedingLocation;
   Location? _precedingLocation;
 

@@ -77,10 +77,11 @@ class HtmlBuilder extends Builder<Page2> {
     var output = await template.render(data);
 
     // Turn aside markers in code into spans. In the empty span case, insert a
-    // zero-width space because Chrome seems to lose the span's position if it has
-    // no content.
+    // zero-width space because Chrome seems to lose the span's position if it
+    // has no content.
     // <span class="c">// [repl]</span>
-    // TODO: Do this directly in the syntax highlighter instead of after the fact.
+    // TODO: Do this directly in the syntax highlighter instead of after the
+    // fact.
     output = output.replaceAllMapped(
       _asideHighlightedCommentPattern,
       (match) => '<span name="${match[1]}"> </span>',

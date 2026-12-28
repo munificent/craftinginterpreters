@@ -1,7 +1,6 @@
 class CodeTag2 implements Comparable<CodeTag2> {
   final String name;
 
-  // TODO: Can we get rid of this?
   /// The zero-based index of the page containing this code in the order the
   /// page appears in the book.
   final int _pageIndex;
