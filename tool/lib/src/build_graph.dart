@@ -14,24 +14,23 @@ import 'builder/sass_builder.dart';
 import 'builder/source_file_builder.dart';
 import 'builder/template_builder.dart';
 import 'builder/xml_builder.dart';
-import 'model/format.dart';
+import 'model/medium.dart';
 
 class BuildGraph {
   final Graph _graph;
 
-  // TODO: Merge kindle parameter with format.
-  factory(Format format, {bool? kindle}) {
+  factory(Medium media) {
     var builders = [
-      TemplateBuilder(format),
+      TemplateBuilder(media),
       PageBuilder(),
       SourceFileBuilder(),
       SassBuilder(),
-      switch (format) {
+      switch (media) {
         .web => HtmlBuilder(),
         .print => XmlBuilder(),
-        .eBook => EpubHtmlBuilder(kindle!),
+        .ePub || .kindle => EpubHtmlBuilder(media),
       },
-      OutputFileBuilder(format, kindle: kindle),
+      OutputFileBuilder(media),
     ];
 
     return BuildGraph._(builders);

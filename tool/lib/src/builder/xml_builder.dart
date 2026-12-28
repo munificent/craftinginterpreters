@@ -5,7 +5,7 @@ import 'package:percolator/percolator.dart';
 import '../markdown/markdown.dart';
 import '../model/book2.dart';
 import '../model/code_tag2.dart';
-import '../model/format.dart';
+import '../model/medium.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
 
@@ -32,7 +32,7 @@ class XmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var xml = renderMarkdown(bookPage, page, Format.print, snippets);
+    var xml = renderMarkdown(bookPage, page, Medium.print, snippets);
 
     // Write the output.
     var xmlKey = Key.join(

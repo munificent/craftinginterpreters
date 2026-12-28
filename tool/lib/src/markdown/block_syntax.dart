@@ -1,7 +1,7 @@
 import 'package:markdown/markdown.dart';
 
 import '../model/book2.dart';
-import '../model/format.dart';
+import '../model/medium.dart';
 import '../model/page2.dart';
 
 /// Parses atx-style headings like `## Heading` and gives them the book's
@@ -15,7 +15,7 @@ class BookHeadingSyntax extends BlockSyntax {
 
   final BookPage _bookPage;
   final Page2 _page;
-  final Format _format;
+  final Medium _format;
 
   @override
   RegExp get pattern => _headingPattern;

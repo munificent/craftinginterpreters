@@ -3,7 +3,7 @@ import 'package:tool/src/util/extensions.dart';
 
 import '../highlighter.dart';
 import '../model/code_tag2.dart';
-import '../model/format.dart';
+import '../model/medium.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
 import '../util/text.dart';
@@ -12,7 +12,7 @@ import '../util/text.dart';
 class HighlightedCodeBlockSyntax extends BlockSyntax {
   static final _codeFencePattern = RegExp(r'^(\s*)```(.*)$');
 
-  final Format _format;
+  final Medium _format;
 
   @override
   RegExp get pattern => _codeFencePattern;
@@ -118,7 +118,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
   static final _startPattern = RegExp(r'\^code ([a-z0-9-]+)');
 
   final Page2 _page;
-  final Format _format;
+  final Medium _format;
   final Map<CodeTag2, Snippet2> _snippets;
 
   CodeTagBlockSyntax(this._page, this._format, this._snippets);
@@ -235,7 +235,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
 }
 
 void _writeContextHtml(
-  Format format,
+  Medium media,
   StringBuffer buffer,
   List<String> lines, {
   String? cssClass,
@@ -248,7 +248,7 @@ void _writeContextHtml(
   // https://html.spec.whatwg.org/#element-restrictions
   // Some snippets deliberately start with a newline which needs to be
   // preserved, so output an extra (discarded) newline in that case.
-  if (format.isWeb && lines.first.isEmpty) buffer.writeln();
+  if (media.isWeb && lines.first.isEmpty) buffer.writeln();
 
   for (var line in lines) {
     buffer.writeln(line.escapeHtml);
@@ -294,7 +294,7 @@ String _buildSnippetXml(CodeTag2 tag, Snippet2 snippet) {
   var code = highlightCode(
     snippet.sourceFile.language,
     snippet.added,
-    Format.print,
+    Medium.print,
   );
   // Discard the trailing newline so we don't end up with a blank paragraph
   // in InDesign.

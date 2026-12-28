@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
 import 'package:tool/src/build_graph.dart';
 import 'package:tool/src/model/book2.dart';
-import 'package:tool/src/model/format.dart';
+import 'package:tool/src/model/medium.dart';
 import 'package:tool/src/util/term.dart' as term;
 import 'package:tool/src/util/text.dart';
 
@@ -68,7 +68,7 @@ class EBookBuilder {
     await _buildToc();
 
     print('Pages');
-    var graph = BuildGraph(Format.eBook, kindle: _isKindle);
+    var graph = BuildGraph(_isKindle ? Medium.kindle : Medium.ePub);
     await graph.initialize();
     await graph.build();
 

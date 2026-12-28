@@ -3,18 +3,19 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:percolator/percolator.dart';
-import 'package:tool/src/model/format.dart';
+import 'package:tool/src/model/medium.dart';
 import 'package:tool/src/util/term.dart' as term;
 
 /// Writes assets to disk.
 class OutputFileBuilder extends Builder<Object> {
   final String _outputDirectory;
 
-  OutputFileBuilder(Format format, {bool? kindle})
-    : _outputDirectory = switch (format) {
+  OutputFileBuilder(Medium media)
+    : _outputDirectory = switch (media) {
         .web => 'site',
         .print => 'build/xml',
-        .eBook => kindle! ? 'build/kindle' : 'build/epub',
+        .ePub => 'build/epub',
+        .kindle => 'build/kindle',
       };
 
   @override

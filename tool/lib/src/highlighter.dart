@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:chromatophore/chromatophore.dart';
 import 'package:chromatophore/rules.dart';
 
-import 'model/format.dart';
+import 'model/medium.dart';
 import 'util/term.dart' as term;
 
 /// Takes a string of source code and returns a block of HTML or XML with spans
@@ -13,7 +13,7 @@ import 'util/term.dart' as term;
 String highlightCode(
   String language,
   List<String> lines,
-  Format format, {
+  Medium media, {
   String? preClass,
   int indent = 0,
 }) {
@@ -27,7 +27,7 @@ String highlightCode(
 
   var buffer = StringBuffer();
 
-  if (format.isWeb) {
+  if (media.isWeb) {
     buffer.write('<pre');
 
     if (preClass != null) {
@@ -41,7 +41,7 @@ String highlightCode(
   // https://html.spec.whatwg.org/#element-restrictions
   // Some snippets deliberately start with a newline which needs to be
   // preserved, so output an extra (discarded) newline in that case.
-  if (format.isWeb && lines.first.isEmpty) {
+  if (media.isWeb && lines.first.isEmpty) {
     buffer.writeln();
   }
 
@@ -51,7 +51,7 @@ String highlightCode(
       highlight(
         chromaLanguage,
         lines.join('\n'),
-        format.isPrint ? const _XmlFormatter() : _htmlFormatter,
+        media.isPrint ? const _XmlFormatter() : _htmlFormatter,
       ),
     );
   } else {
@@ -60,7 +60,7 @@ String highlightCode(
 
   buffer.writeln();
 
-  if (format.isWeb) {
+  if (media.isWeb) {
     buffer.write('</pre>');
   }
 

@@ -7,7 +7,7 @@ import '../book_data.dart';
 import '../markdown/markdown.dart';
 import '../model/book2.dart';
 import '../model/code_tag2.dart';
-import '../model/format.dart';
+import '../model/medium.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
 
@@ -69,7 +69,7 @@ class HtmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var body = renderMarkdown(bookPage, page, Format.web, snippets);
+    var body = renderMarkdown(bookPage, page, Medium.web, snippets);
     var template = context.input<Template>(
       Key('template/${bookPage.template}.html'),
     );

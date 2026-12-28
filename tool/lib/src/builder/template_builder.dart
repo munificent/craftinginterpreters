@@ -1,16 +1,16 @@
 import 'package:betwixt/betwixt.dart';
 import 'package:percolator/percolator.dart';
 import 'package:source_span/source_span.dart';
-import 'package:tool/src/model/format.dart' show Format;
+import 'package:tool/src/model/medium.dart' show Medium;
 
 /// Parses a Betwixt HTML file to a [Template].
 class TemplateBuilder extends Builder<StringAsset> {
   final String _templateDirectory;
 
-  TemplateBuilder(Format format)
-    : _templateDirectory = switch (format) {
+  TemplateBuilder(Medium media)
+    : _templateDirectory = switch (media) {
         .print || .web => 'asset/template',
-        .eBook => 'asset/ebook',
+        .ePub || .kindle => 'asset/ebook',
       };
 
   @override

@@ -1,10 +1,10 @@
 import 'package:charcode/ascii.dart';
 import 'package:markdown/markdown.dart';
 
-import '../model/format.dart';
+import '../model/medium.dart';
 
 class EllipseSyntax extends InlineSyntax {
-  final Format _format;
+  final Medium _format;
 
   EllipseSyntax(this._format) : super(r'\.\.\. ?', startCharacter: $dot);
 
@@ -24,7 +24,7 @@ class EllipseSyntax extends InlineSyntax {
 }
 
 class ApostropheSyntax extends InlineSyntax {
-  final Format _format;
+  final Medium _format;
 
   ApostropheSyntax(this._format) : super(r"'", startCharacter: $apostrophe);
 
@@ -66,7 +66,7 @@ class ApostropheSyntax extends InlineSyntax {
 }
 
 class SmartQuoteSyntax extends InlineSyntax {
-  final Format _format;
+  final Medium _format;
 
   SmartQuoteSyntax(this._format) : super(r'"', startCharacter: $double_quote);
 
@@ -112,7 +112,7 @@ class SmartQuoteSyntax extends InlineSyntax {
 }
 
 class EmDashSyntax extends InlineSyntax {
-  final Format _format;
+  final Medium _format;
 
   EmDashSyntax(this._format) : super(r'\s--\s');
 

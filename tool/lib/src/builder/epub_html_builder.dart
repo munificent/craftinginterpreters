@@ -7,7 +7,7 @@ import '../book_data.dart';
 import '../markdown/markdown.dart';
 import '../model/book2.dart';
 import '../model/code_tag2.dart';
-import '../model/format.dart';
+import '../model/medium.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
 
@@ -34,9 +34,9 @@ final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
 
 /// Generates HTML pages from Markdown and source code for the eBook version.
 class EpubHtmlBuilder extends Builder<Page2> {
-  final bool _isKindle;
+  final Medium _media;
 
-  new(this._isKindle);
+  new(this._media);
 
   @override
   bool matches(Key key, Page2 _) {
@@ -58,7 +58,7 @@ class EpubHtmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var body = renderMarkdown(bookPage, page, Format.eBook, snippets);
+    var body = renderMarkdown(bookPage, page, _media, snippets);
 
     // EPUB files don't support aside tags so turn them into divs.
     body = body.replaceAll(_asidePattern, '<div class="aside">');
@@ -139,14 +139,14 @@ replace 1 line</div>
       bookPage,
       page,
       body,
-      kindle: _isKindle,
+      kindle: _media == .kindle,
     );
     var output = await template.render(data);
 
     // Write the output.
     var htmlKey = Key.join(
       'build',
-      _isKindle ? 'kindle' : 'epub',
+      _media == .kindle ? 'kindle' : 'epub',
       key.relativeTo('page'),
     ).changeExtension('html');
     context.output(htmlKey, output);
