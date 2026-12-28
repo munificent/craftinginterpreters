@@ -69,7 +69,7 @@ class HtmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var body = renderMarkdown2(bookPage, page, Format.web, snippets);
+    var body = renderMarkdown(bookPage, page, Format.web, snippets);
     var template = context.input<Template>(
       Key('template/${bookPage.template}.html'),
     );

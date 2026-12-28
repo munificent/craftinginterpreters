@@ -58,7 +58,7 @@ class EpubHtmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var body = renderMarkdown2(bookPage, page, Format.eBook, snippets);
+    var body = renderMarkdown(bookPage, page, Format.eBook, snippets);
 
     // EPUB files don't support aside tags so turn them into divs.
     body = body.replaceAll(_asidePattern, '<div class="aside">');

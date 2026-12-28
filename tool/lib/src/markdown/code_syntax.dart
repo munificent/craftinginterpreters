@@ -2,11 +2,10 @@ import 'package:markdown/markdown.dart';
 import 'package:tool/src/util/extensions.dart';
 
 import '../highlighter.dart';
-import '../model/book.dart';
-import '../model/code_tag.dart';
+import '../model/code_tag2.dart';
 import '../model/format.dart';
-import '../model/page.dart';
-import '../model/snippet.dart';
+import '../model/page2.dart';
+import '../model/snippet2.dart';
 import '../util/text.dart';
 
 /// Custom code block formatter that uses our syntax highlighter.
@@ -118,11 +117,11 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 class CodeTagBlockSyntax extends BlockSyntax {
   static final _startPattern = RegExp(r'\^code ([a-z0-9-]+)');
 
-  final Book _book;
-  final Page _page;
+  final Page2 _page;
   final Format _format;
+  final Map<CodeTag2, Snippet2> _snippets;
 
-  CodeTagBlockSyntax(this._book, this._page, this._format);
+  CodeTagBlockSyntax(this._page, this._format, this._snippets);
 
   @override
   RegExp get pattern => _startPattern;
@@ -137,89 +136,131 @@ class CodeTagBlockSyntax extends BlockSyntax {
     parser.advance();
 
     var codeTag = _page.findCodeTag(name);
-    String snippet;
-    if (_format.isPrint) {
-      snippet = _buildSnippetXml(codeTag, _book.findSnippet(codeTag)!);
-    } else {
-      snippet = _buildSnippet(_format, codeTag, _book.findSnippet(codeTag));
+    var snippet = _snippets[codeTag]!;
+    var snippetText = _format.isPrint
+        ? _buildSnippetXml(codeTag, snippet)
+        : _buildSnippet(codeTag, snippet);
+    return Text(snippetText);
+  }
+
+  String _buildSnippet(CodeTag2 tag, Snippet2 snippet) {
+    // NOTE: If you change this, be sure to update the baked-in example snippet
+    // in introduction.md.
+
+    var location = <String>[];
+    if (tag.showLocation) location = _locationHtmlLines(snippet);
+
+    var buffer = StringBuffer();
+    buffer.write('<div class="codehilite">');
+
+    if (snippet.contextBefore.isNotEmpty) {
+      _writeContextHtml(
+        _format,
+        buffer,
+        snippet.contextBefore,
+        cssClass: snippet.added.isNotEmpty ? 'insert-before' : null,
+      );
     }
-    return Text(snippet);
+
+    if (snippet.addedComma case var addedComma?) {
+      var commaLine = highlightCode(
+        snippet.sourceFile.language,
+        [addedComma],
+        _format,
+        preClass: 'insert-before',
+      );
+      var comma = commaLine.lastIndexOf(',');
+      buffer.write(commaLine.substring(0, comma));
+      buffer.write('<span class="insert-comma">,</span>');
+      buffer.write(commaLine.substring(comma + 1));
+    }
+
+    if (tag.showLocation && !_format.isEBook) {
+      var lines = location.join('<br>\n');
+      buffer.writeln('<div class="source-file">$lines</div>');
+    }
+
+    var added = highlightCode(
+      snippet.sourceFile.language,
+      snippet.added,
+      _format,
+      preClass: tag.beforeCount > 0 || tag.afterCount > 0 ? 'insert' : null,
+    );
+    buffer.write(added);
+
+    if (snippet.contextAfter.isNotEmpty) {
+      _writeContextHtml(
+        _format,
+        buffer,
+        snippet.contextAfter,
+        cssClass: snippet.added.isNotEmpty ? 'insert-after' : null,
+      );
+    }
+
+    buffer.writeln('</div>');
+
+    if (tag.showLocation) {
+      var lines = location.join(', ');
+      buffer.writeln('<div class="source-file-narrow">$lines</div>');
+    }
+
+    return buffer.toString();
+  }
+
+  List<String> _locationHtmlLines(Snippet2 snippet) {
+    var result = ['<em>${snippet.sourceFile.nicePath}</em>'];
+
+    var html = snippet.location.toHtml(
+      snippet.precedingLocation,
+      snippet.removed,
+    );
+    if (html != null) result.add(html);
+
+    if (snippet.removed.isNotEmpty && snippet.added.isNotEmpty) {
+      result.add(
+        'replace ${snippet.removed.length} line${pluralize(snippet.removed)}',
+      );
+    } else if (snippet.removed.isNotEmpty && snippet.added.isEmpty) {
+      result.add(
+        'remove ${snippet.removed.length} line${pluralize(snippet.removed)}',
+      );
+    }
+
+    if (snippet.addedComma != null) {
+      result.add('add <em>&ldquo;,&rdquo;</em> to previous line');
+    }
+
+    return result;
   }
 }
 
-String _buildSnippet(Format format, CodeTag tag, Snippet? snippet) {
-  // NOTE: If you change this, be sure to update the baked in example snippet
-  // in introduction.md.
+void _writeContextHtml(
+  Format format,
+  StringBuffer buffer,
+  List<String> lines, {
+  String? cssClass,
+}) {
+  buffer.write('<pre');
+  if (cssClass != null) buffer.write(' class="$cssClass"');
+  buffer.write('>');
 
-  if (snippet == null) {
-    print('Undefined snippet ${tag.name}');
-    return '<strong>ERROR: Missing snippet ${tag.name}</strong>\n';
+  // The HTML spec mandates that a leading newline after '<pre>' is ignored.
+  // https://html.spec.whatwg.org/#element-restrictions
+  // Some snippets deliberately start with a newline which needs to be
+  // preserved, so output an extra (discarded) newline in that case.
+  if (format.isWeb && lines.first.isEmpty) buffer.writeln();
+
+  for (var line in lines) {
+    buffer.writeln(line.escapeHtml);
   }
 
-  var location = <String>[];
-  if (tag.showLocation) location = snippet.locationHtmlLines;
-
-  var buffer = StringBuffer();
-  buffer.write('<div class="codehilite">');
-
-  if (snippet.contextBefore.isNotEmpty) {
-    _writeContextHtml(
-      format,
-      buffer,
-      snippet.contextBefore,
-      cssClass: snippet.added.isNotEmpty ? 'insert-before' : null,
-    );
-  }
-
-  if (snippet.addedComma case var addedComma?) {
-    var commaLine = highlightCode(
-      snippet.file.language,
-      [addedComma],
-      format,
-      preClass: 'insert-before',
-    );
-    var comma = commaLine.lastIndexOf(',');
-    buffer.write(commaLine.substring(0, comma));
-    buffer.write('<span class="insert-comma">,</span>');
-    buffer.write(commaLine.substring(comma + 1));
-  }
-
-  if (tag.showLocation && !format.isEBook) {
-    var lines = location.join('<br>\n');
-    buffer.writeln('<div class="source-file">$lines</div>');
-  }
-
-  var added = highlightCode(
-    snippet.file.language,
-    snippet.added,
-    format,
-    preClass: tag.beforeCount > 0 || tag.afterCount > 0 ? 'insert' : null,
-  );
-  buffer.write(added);
-
-  if (snippet.contextAfter.isNotEmpty) {
-    _writeContextHtml(
-      format,
-      buffer,
-      snippet.contextAfter,
-      cssClass: snippet.added.isNotEmpty ? 'insert-after' : null,
-    );
-  }
-
-  buffer.writeln('</div>');
-
-  if (tag.showLocation) {
-    var lines = location.join(', ');
-    buffer.writeln('<div class="source-file-narrow">$lines</div>');
-  }
-
-  return buffer.toString();
+  buffer.write('</pre>');
 }
 
-String _buildSnippetXml(CodeTag tag, Snippet snippet) {
+String _buildSnippetXml(CodeTag2 tag, Snippet2 snippet) {
   var buffer = StringBuffer();
 
-  if (tag.showLocation) buffer.writeln(snippet.locationXml);
+  if (tag.showLocation) buffer.writeln(_locationXml(snippet));
 
   if (snippet.contextBefore.isNotEmpty) {
     _writeContextXml(buffer, snippet.contextBefore, 'before');
@@ -250,7 +291,11 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   if (snippet.contextBefore.isNotEmpty) buffer.writeln();
   buffer.write('<$insertTag>');
 
-  var code = highlightCode(snippet.file.language, snippet.added, Format.print);
+  var code = highlightCode(
+    snippet.sourceFile.language,
+    snippet.added,
+    Format.print,
+  );
   // Discard the trailing newline so we don't end up with a blank paragraph
   // in InDesign.
   code = code.trimTrailingNewline();
@@ -270,29 +315,6 @@ String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   return buffer.toString();
 }
 
-void _writeContextHtml(
-  Format format,
-  StringBuffer buffer,
-  List<String> lines, {
-  String? cssClass,
-}) {
-  buffer.write('<pre');
-  if (cssClass != null) buffer.write(' class="$cssClass"');
-  buffer.write('>');
-
-  // The HTML spec mandates that a leading newline after '<pre>' is ignored.
-  // https://html.spec.whatwg.org/#element-restrictions
-  // Some snippets deliberately start with a newline which needs to be
-  // preserved, so output an extra (discarded) newline in that case.
-  if (format.isWeb && lines.first.isEmpty) buffer.writeln();
-
-  for (var line in lines) {
-    buffer.writeln(line.escapeHtml);
-  }
-
-  buffer.write('</pre>');
-}
-
 void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
   if (lines.isEmpty) return;
 
@@ -305,4 +327,27 @@ void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
     buffer.write(line.escapeHtml);
   }
   buffer.write('</context-$tag>');
+}
+
+String _locationXml(Snippet2 snippet) {
+  var result = StringBuffer();
+  result.write('<location-file>${snippet.sourceFile.nicePath}</location-file>');
+
+  var xml = snippet.location.toXml(snippet.precedingLocation, snippet.removed);
+  var changes = [
+    ?xml,
+    if (snippet.removed.isNotEmpty && snippet.added.isNotEmpty)
+      'replace ${snippet.removed.length} line${pluralize(snippet.removed)}'
+    else if (snippet.removed.isNotEmpty && snippet.added.isEmpty)
+      'remove ${snippet.removed.length} line${pluralize(snippet.removed)}',
+    if (snippet.addedComma != null)
+      'add <location-comma>&ldquo;,&rdquo;</location-comma> to previous line',
+  ].map((change) => '<location-change>$change</location-change>');
+
+  if (changes.isNotEmpty) {
+    result.writeln();
+    result.writeAll(changes, '\n');
+  }
+
+  return result.toString();
 }

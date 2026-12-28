@@ -32,7 +32,7 @@ class XmlBuilder extends Builder<Page2> {
         ),
     };
 
-    var xml = renderMarkdown2(bookPage, page, Format.print, snippets);
+    var xml = renderMarkdown(bookPage, page, Format.print, snippets);
 
     // Write the output.
     var xmlKey = Key.join(
