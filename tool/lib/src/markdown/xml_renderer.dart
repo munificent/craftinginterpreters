@@ -3,21 +3,11 @@ import 'package:tool/src/util/extensions.dart';
 
 final _imagePathPattern = RegExp(r'"([^"]+.png)"');
 
-/// Matches opening XML tag names.
-final _tagPattern = RegExp(r'<([a-z-_0-9]+)');
-
 final _spanPattern = RegExp(r'<span\s+name="[^"]+">');
 
 final _smallCapsPattern = RegExp(r'<span\s+class="small-caps">([A-Z]+)</span>');
 
 class XmlRenderer implements NodeVisitor {
-  /// While building, also fill a StringBuffer with the minimal set of
-  /// paragraphs needed to cover all tags in the book.
-  static final tagFileBuffer = StringBuffer();
-
-  /// Keeps track of which XML tags [tagFileBuffer] contains.
-  static final allTags = <String>{};
-
   /// The list of paragraph-level tags.
   final List<_Paragraph> _paragraphs = [];
 
@@ -56,13 +46,6 @@ class XmlRenderer implements NodeVisitor {
       }
 
       buffer.write(text);
-
-      // Only add the paragraph to the tag file buffer if it has a unique tag.
-      var tags = _tagPattern.allMatches(text).map((match) => match[1]!).toSet();
-      if (tags.difference(allTags).isNotEmpty) {
-        tagFileBuffer.write(text);
-        allTags.addAll(tags);
-      }
     }
 
     buffer.writeln('</chapter>');

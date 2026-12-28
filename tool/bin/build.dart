@@ -1,19 +1,10 @@
 import 'dart:io';
 
-import 'package:glob/glob.dart';
-import 'package:glob/list_local_fs.dart';
 import 'package:mime_type/mime_type.dart';
 import 'package:path/path.dart' as p;
-import 'package:percolator/file_asset.dart';
-import 'package:percolator/percolator.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
-import 'package:tool/src/builder/html_builder.dart';
-import 'package:tool/src/builder/output_file_builder.dart';
-import 'package:tool/src/builder/page_builder.dart';
-import 'package:tool/src/builder/sass_builder.dart';
-import 'package:tool/src/builder/source_file_builder.dart';
-import 'package:tool/src/builder/template_builder.dart' show TemplateBuilder;
+import 'package:tool/src/build_graph.dart';
 import 'package:tool/src/markdown/markdown.dart';
 import 'package:tool/src/model/book.dart';
 import 'package:tool/src/model/format.dart';
@@ -40,28 +31,8 @@ final _asideCommentPattern = RegExp(r' +// \[([-a-z0-9]+)\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 
 Future<void> main(List<String> arguments) async {
-  var graph = Graph([
-    TemplateBuilder(),
-    PageBuilder(),
-    SourceFileBuilder(),
-    SassBuilder(),
-    HtmlBuilder(),
-    OutputFileBuilder(),
-  ]);
-
-  var globs = [
-    'asset/sass/**.scss',
-    'asset/template/**.html',
-    'book/**.md',
-    'java/**.java',
-    'c/**.c',
-    'c/**.h',
-  ];
-
-  for (var glob in globs) {
-    await _loadGlob(graph, glob);
-  }
-
+  var graph = BuildGraph(Format.web);
+  await graph.initialize();
   await graph.build();
 
   // await _buildSass();
@@ -69,14 +40,6 @@ Future<void> main(List<String> arguments) async {
 
   if (arguments.contains('--serve')) {
     await _runServer();
-  }
-}
-
-Future<void> _loadGlob(Graph graph, String pattern) async {
-  await for (var source in Glob(pattern).list()) {
-    var scssPath = p.normalize(source.path);
-    var file = FileAsset(File(scssPath));
-    graph.addAsset(file.path, file);
   }
 }
 

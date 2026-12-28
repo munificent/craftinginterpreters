@@ -1,3 +1,4 @@
+// TODO: Rename to "Media".
 /// The book format being rendered to.
 enum Format {
   /// HTML for the web.
@@ -7,10 +8,8 @@ enum Format {
   print,
 
   /// ePUB.
-  eBook,
-}
+  eBook;
 
-extension FormatExtension on Format {
   bool get isWeb => this == Format.web;
   bool get isPrint => this == Format.print;
   bool get isEBook => this == Format.eBook;

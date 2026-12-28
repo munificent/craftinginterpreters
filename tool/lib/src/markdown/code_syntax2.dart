@@ -33,7 +33,7 @@ class CodeTagBlockSyntax2 extends BlockSyntax {
     var codeTag = _page.findCodeTag(name);
     var snippet = _snippets[codeTag]!;
     var snippetText = _format.isPrint
-        ? _buildSnippetXml(_page, codeTag)
+        ? _buildSnippetXml(codeTag, snippet)
         : _buildSnippet(codeTag, snippet);
     return Text(snippetText);
   }
@@ -41,11 +41,6 @@ class CodeTagBlockSyntax2 extends BlockSyntax {
   String _buildSnippet(CodeTag2 tag, Snippet2 snippet) {
     // NOTE: If you change this, be sure to update the baked-in example snippet
     // in introduction.md.
-
-    // if (snippet == null) {
-    //   print('Undefined snippet ${tag.name}');
-    //   return '<strong>ERROR: Missing snippet ${tag.name}</strong>\n';
-    // }
 
     var location = <String>[];
     if (tag.showLocation) location = _locationHtmlLines(snippet);
@@ -134,66 +129,6 @@ class CodeTagBlockSyntax2 extends BlockSyntax {
   }
 }
 
-String _buildSnippetXml(Page2 page, CodeTag2 tag) {
-  var buffer = StringBuffer();
-
-  // if (tag.showLocation) buffer.writeln(snippet.locationXml);
-
-  // var contextBefore = _buildContextBefore(page, tag, snippet);
-  // if (contextBefore.isNotEmpty) {
-  //   _writeContextXml(buffer, contextBefore, 'before');
-  // }
-
-  // if (snippet.addedComma != null) {
-  //   // TODO: How should this look in print?
-  //   buffer.write('TODO added comma');
-  // }
-
-  // // Use different tags based on whether there is context before, after,
-  // // neither, or both.
-  // String insertTag;
-  // if (tag.beforeCount > 0) {
-  //   if (tag.afterCount > 0) {
-  //     insertTag = 'interpreter-between';
-  //   } else {
-  //     insertTag = 'interpreter-after';
-  //   }
-  // } else {
-  //   if (tag.afterCount > 0) {
-  //     insertTag = 'interpreter-before';
-  //   } else {
-  //     insertTag = 'interpreter';
-  //   }
-  // }
-
-  // if (contextBefore.isNotEmpty) buffer.writeln();
-  // buffer.write('<$insertTag>');
-
-  // var code = highlightCode(
-  //   snippet.sourceFile.language,
-  //   snippet.added,
-  //   Format.print,
-  // );
-  // // Discard the trailing newline so we don't end up with a blank paragraph
-  // // in InDesign.
-  // code = code.trimTrailingNewline();
-
-  // // Replace newlines with soft breaks so that InDesign treats the entire
-  // // snippet as a single paragraph and keeps it together.
-  // code = code.replaceAll('\n', '&#x2028;');
-
-  // buffer.write(code);
-  // buffer.write('</$insertTag>');
-
-  // var contextAfter = _buildContextAfter(page, tag, snippet);
-  // if (contextAfter.isNotEmpty) {
-  //   buffer.writeln();
-  //   _writeContextXml(buffer, contextAfter, 'after');
-  // }
-
-  return buffer.toString();
-}
-
 void _writeContextHtml(
   Format format,
   StringBuffer buffer,
@@ -217,6 +152,64 @@ void _writeContextHtml(
   buffer.write('</pre>');
 }
 
+String _buildSnippetXml(CodeTag2 tag, Snippet2 snippet) {
+  var buffer = StringBuffer();
+
+  if (tag.showLocation) buffer.writeln(_locationXml(snippet));
+
+  if (snippet.contextBefore.isNotEmpty) {
+    _writeContextXml(buffer, snippet.contextBefore, 'before');
+  }
+
+  if (snippet.addedComma != null) {
+    // TODO: How should this look in print?
+    buffer.write('TODO added comma');
+  }
+
+  // Use different tags based on whether there is context before, after,
+  // neither, or both.
+  String insertTag;
+  if (tag.beforeCount > 0) {
+    if (tag.afterCount > 0) {
+      insertTag = 'interpreter-between';
+    } else {
+      insertTag = 'interpreter-after';
+    }
+  } else {
+    if (tag.afterCount > 0) {
+      insertTag = 'interpreter-before';
+    } else {
+      insertTag = 'interpreter';
+    }
+  }
+
+  if (snippet.contextBefore.isNotEmpty) buffer.writeln();
+  buffer.write('<$insertTag>');
+
+  var code = highlightCode(
+    snippet.sourceFile.language,
+    snippet.added,
+    Format.print,
+  );
+  // Discard the trailing newline so we don't end up with a blank paragraph
+  // in InDesign.
+  code = code.trimTrailingNewline();
+
+  // Replace newlines with soft breaks so that InDesign treats the entire
+  // snippet as a single paragraph and keeps it together.
+  code = code.replaceAll('\n', '&#x2028;');
+
+  buffer.write(code);
+  buffer.write('</$insertTag>');
+
+  if (snippet.contextAfter.isNotEmpty) {
+    buffer.writeln();
+    _writeContextXml(buffer, snippet.contextAfter, 'after');
+  }
+
+  return buffer.toString();
+}
+
 void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
   if (lines.isEmpty) return;
 
@@ -229,4 +222,27 @@ void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
     buffer.write(line.escapeHtml);
   }
   buffer.write('</context-$tag>');
+}
+
+String _locationXml(Snippet2 snippet) {
+  var result = StringBuffer();
+  result.write('<location-file>${snippet.sourceFile.nicePath}</location-file>');
+
+  var xml = snippet.location.toXml(snippet.precedingLocation, snippet.removed);
+  var changes = [
+    ?xml,
+    if (snippet.removed.isNotEmpty && snippet.added.isNotEmpty)
+      'replace ${snippet.removed.length} line${pluralize(snippet.removed)}'
+    else if (snippet.removed.isNotEmpty && snippet.added.isEmpty)
+      'remove ${snippet.removed.length} line${pluralize(snippet.removed)}',
+    if (snippet.addedComma != null)
+      'add <location-comma>&ldquo;,&rdquo;</location-comma> to previous line',
+  ].map((change) => '<location-change>$change</location-change>');
+
+  if (changes.isNotEmpty) {
+    result.writeln();
+    result.writeAll(changes, '\n');
+  }
+
+  return result.toString();
 }

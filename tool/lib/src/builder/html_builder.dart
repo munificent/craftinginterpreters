@@ -62,14 +62,12 @@ class HtmlBuilder extends Builder<Page2> {
     // }
 
     // Look up all the snippets.
-    var snippets = <CodeTag2, Snippet2>{};
-    // TODO: Simplify.
-    for (var codeTag in page.codeTags.values) {
-      var snippet = context.input<Snippet2>(
-        Key.join('snippet', bookPage.fileName, codeTag.name),
-      );
-      snippets[codeTag] = snippet;
-    }
+    var snippets = <CodeTag2, Snippet2>{
+      for (var codeTag in page.codeTags.values)
+        codeTag: context.input<Snippet2>(
+          Key.join('snippet', bookPage.fileName, codeTag.name),
+        ),
+    };
 
     var body = renderMarkdown2(bookPage, page, Format.web, snippets);
     var template = context.input<Template>(

@@ -7,8 +7,12 @@ import 'package:tool/src/util/term.dart' as term;
 
 /// Writes assets to disk.
 class OutputFileBuilder extends Builder<Object> {
+  final String _outputDirectory;
+
+  OutputFileBuilder(this._outputDirectory);
+
   @override
-  bool matches(Key key, Object asset) => key.isWithin('site');
+  bool matches(Key key, Object asset) => key.isWithin(_outputDirectory);
 
   @override
   Future<void> build(BuildContext context, Key key, Object asset) async {
