@@ -29,7 +29,7 @@ class OutputFileBuilder extends Builder<Object> {
     }
 
     if (success) {
-      print("${term.green('-')} $path");
+      print("${term.green('Write')} $path");
     } else {
       print("Don't know how to write '$path' (${asset.runtimeType}).");
     }

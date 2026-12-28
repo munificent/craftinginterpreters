@@ -7,15 +7,12 @@ import 'package:sass/sass.dart';
 /// Compiles SCSS files to CSS.
 class SassBuilder extends Builder<StringAsset> {
   @override
-  bool matches(Key key, StringAsset asset) {
-    var result =
-        key.hasExtension('scss') &&
-        key.isWithin('asset/sass') &&
-        // Don't compile modules directly. Those shouldn't end up as their own
-        // CSS files. They are only there to be included by others.
-        !key.isWithin('asset/sass/module');
-    return result;
-  }
+  bool matches(Key key, StringAsset asset) =>
+      key.hasExtension('scss') &&
+      key.isWithin('asset/sass') &&
+      // Don't compile modules directly. Those shouldn't end up as their own
+      // CSS files. They are only there to be included by others.
+      !key.isWithin('asset/sass/module');
 
   @override
   Future<void> build(

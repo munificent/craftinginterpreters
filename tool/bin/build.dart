@@ -8,8 +8,12 @@ import 'package:percolator/file_asset.dart';
 import 'package:percolator/percolator.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
+import 'package:tool/src/builder/html_builder.dart';
 import 'package:tool/src/builder/output_file_builder.dart';
+import 'package:tool/src/builder/page_builder.dart';
 import 'package:tool/src/builder/sass_builder.dart';
+import 'package:tool/src/builder/source_file_builder.dart';
+import 'package:tool/src/builder/template_builder.dart' show TemplateBuilder;
 import 'package:tool/src/markdown/markdown.dart';
 import 'package:tool/src/model/book.dart';
 import 'package:tool/src/model/format.dart';
@@ -36,39 +40,57 @@ final _asideCommentPattern = RegExp(r' +// \[([-a-z0-9]+)\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 
 Future<void> main(List<String> arguments) async {
-  await _buildSass();
-  await _buildPages();
+  var graph = Graph([
+    TemplateBuilder(),
+    PageBuilder(),
+    SourceFileBuilder(),
+    SassBuilder(),
+    HtmlBuilder(),
+    OutputFileBuilder(),
+  ]);
+
+  var globs = [
+    'asset/sass/**.scss',
+    'asset/template/**.html',
+    'book/**.md',
+    'java/**.java',
+    'c/**.c',
+    'c/**.h',
+  ];
+
+  for (var glob in globs) {
+    await _loadGlob(graph, glob);
+  }
+
+  await graph.build();
+
+  // await _buildSass();
+  // await _buildPages();
 
   if (arguments.contains('--serve')) {
     await _runServer();
   }
 }
 
+Future<void> _loadGlob(Graph graph, String pattern) async {
+  await for (var source in Glob(pattern).list()) {
+    var scssPath = p.normalize(source.path);
+    var file = FileAsset(File(scssPath));
+    graph.addAsset(file.path, file);
+  }
+}
+
 /// Process each Markdown file.
-Future<void> _buildPages({bool skipUpToDate = false}) async {
+Future<void> _buildPages() async {
   var watch = Stopwatch()..start();
   var book = Book();
   var templates = Templates();
-
-  DateTime? dependenciesModified;
-  if (skipUpToDate) {
-    dependenciesModified = _mostRecentlyModified([
-      'asset/template/*.html',
-      'c/*.{c,h}',
-      'java/**.java',
-    ]);
-  }
 
   var proseWords = 0;
   var codeLines = 0;
   var totalWords = 0;
   for (var page in book.pages) {
-    var metrics = await _buildPage(
-      book,
-      templates,
-      page,
-      dependenciesModified: dependenciesModified,
-    );
+    var metrics = await _buildPage(book, templates, page);
     proseWords += metrics[0];
     codeLines += metrics[1];
     totalWords += metrics[2];
@@ -84,18 +106,7 @@ Future<void> _buildPages({bool skipUpToDate = false}) async {
   }
 }
 
-Future<List<int>> _buildPage(
-  Book book,
-  Templates templates,
-  Page page, {
-  DateTime? dependenciesModified,
-}) async {
-  // See if the HTML is up to date.
-  if (dependenciesModified != null &&
-      _isUpToDate(page.htmlPath, page.markdownPath, dependenciesModified)) {
-    return [0, 0, 0];
-  }
-
+Future<List<int>> _buildPage(Book book, Templates templates, Page page) async {
   var proseCount = 0;
   var codeLineCount = 0;
   for (var line in page.lines) {
@@ -168,19 +179,6 @@ Future<List<int>> _buildPage(
   return [proseCount, codeLineCount, wordCount];
 }
 
-/// Process each SASS file.
-Future<void> _buildSass() async {
-  var graph = Graph([SassBuilder(), OutputFileBuilder()]);
-
-  for (var source in Glob('asset/sass/**.scss').listSync()) {
-    var scssPath = p.normalize(source.path);
-    var file = FileAsset(File(scssPath));
-    graph.addAsset(file.path, file);
-  }
-
-  await graph.build();
-}
-
 Future<void> _runServer() async {
   Future<shelf.Response> handleRequest(shelf.Request request) async {
     var filePath = p.normalize(p.fromUri(request.url));
@@ -188,11 +186,11 @@ Future<void> _runServer() async {
     var extension = p.extension(filePath).replaceAll('.', '');
 
     // Refresh files that are being requested.
-    if (extension == 'html') {
-      await _buildPages(skipUpToDate: true);
-    } else if (extension == 'css') {
-      await _buildSass();
-    }
+    // if (extension == 'html') {
+    //   await _buildPages();
+    // } else if (extension == 'css') {
+    //   await _buildSass();
+    // }
 
     try {
       var contents = await File(p.join('site', filePath)).readAsBytes();
@@ -212,32 +210,4 @@ Future<void> _runServer() async {
 
   var server = await io.serve(handler, 'localhost', 8000);
   print('Serving at http://${server.address.host}:${server.port}');
-}
-
-/// Returns `true` if [outputPath] was generated after [inputPath] and more
-/// recently than [dependenciesModified].
-bool _isUpToDate(
-  String outputPath,
-  String inputPath,
-  DateTime dependenciesModified,
-) {
-  var outputModified = File(outputPath).lastModifiedSync();
-  var inputModified = File(inputPath).lastModifiedSync();
-  return outputModified.isAfter(dependenciesModified) &&
-      outputModified.isAfter(inputModified);
-}
-
-/// The most recently modified time of all files that match [globs].
-DateTime _mostRecentlyModified(List<String> globs) {
-  DateTime? latest;
-  for (var glob in globs) {
-    for (var entry in Glob(glob).listSync()) {
-      if (entry is File) {
-        var modified = entry.statSync().modified;
-        if (latest == null || modified.isAfter(latest)) latest = modified;
-      }
-    }
-  }
-
-  return latest!;
 }
