@@ -356,10 +356,10 @@ structures and not simple operators.
 </aside>
 
 The reason `and` and `or` are like control flow structures is that they
-**short-circuit**. Not only does `and` return the left operand if it is false,
-it doesn't even *evaluate* the right one in that case. Conversely
-(contrapositively?), if the left operand of an `or` is true, the right is
-skipped.
+**short-circuit**. If the left operand of an `and` is falsey, the result is
+that operand, and the right one isn't even *evaluated*. An `or` short-circuits
+when its left operand is truthy. In either case, Lox only evaluates the right
+operand if the left one hasn't already determined the result.
 
 ### Precedence and grouping
 
