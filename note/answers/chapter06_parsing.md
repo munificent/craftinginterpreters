@@ -83,11 +83,20 @@
     // Other rules...
     ```
 
-    The precedence of the operands is pretty interesting. The left operand has
-    higher precedence than the others, and the middle operand has lower
-    precedence than the condition expression itself. That allows:
+    The `?` after the closing parenthesis means the parenthesized part
+    is optional. It lets us stop after an equality expression. So how do
+    we parse a second conditional?
 
-        a ? b = c : d
+        true ? 1 : false ? 2 : 3
+
+    If we called `equality()` after the colon, we'd consume `false` and
+    leave the second `?` behind. Calling `conditional()` there lets us
+    parse the entire right operand. That makes the operator right-associative:
+
+        true ? 1 : (false ? 2 : 3)
+
+    Between `?` and `:` we can parse a full expression. The colon tells us
+    where it ends, even if the middle operand is itself a conditional.
 
     Again, I won't bother showing the scanner and token changes since they're
     pretty obvious.
