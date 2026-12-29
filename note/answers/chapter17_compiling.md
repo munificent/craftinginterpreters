@@ -45,25 +45,28 @@ position before an argument in an argument list.
 
 ## 3
 
-The `?:` operator has lower precedence than almost anything, so we add a new `PREC_CONDITIONAL` level between `PREC_ASSIGN` and `PREC_OR`. I'll skip adding the new TokenType enums for `?` and `:`. That part is pretty obvious. In the new row in the table for the `?` token type, we call:
+The `?:` operator has lower precedence than almost anything, so we add a new `PREC_CONDITIONAL` level between `PREC_ASSIGNMENT` and `PREC_OR`. I'll skip adding the new TokenType enums for `?` and `:`. That part is pretty obvious. In the new row in the table for the `?` token type, we call:
 
 ```c
 static void conditional()
 {
   // Compile the then branch.
-  parsePrecedence(compiler, PREC_CONDITIONAL);
+  expression();
 
-  consume(compiler, TOKEN_COLON,
+  consume(TOKEN_COLON,
           "Expect ':' after then branch of conditional operator.");
 
   // Compile the else branch.
-  parsePrecedence(compiler, PREC_ASSIGNMENT);
+  parsePrecedence(PREC_CONDITIONAL);
 }
 ```
 
-Of course a full implementation needs more code to actually do the conditional
-evaluation, but that should compile the operands with the right precedence. Note
-that the precedence of the operands is a little unusual. The precedence of the
-last operand is *lower* than the conditional expression itself.
+We still need bytecode to evaluate the conditional, but we can already see
+how the operands group. The colon tells us where the middle operand ends,
+so we can parse a full expression there. Once we add assignment, that lets
+us write `a ? b = c : d`.
 
-That might be surprising, but it's how C rolls.
+For the last operand we use the precedence of the conditional operator
+itself. That makes it right-associative: `a ? b : c ? d : e` groups as
+`a ? b : (c ? d : e)`. An assignment in that last operand needs parentheses,
+as in `a ? b : (c = d)`.
