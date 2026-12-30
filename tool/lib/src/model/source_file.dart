@@ -18,16 +18,24 @@ class SourceLine {
   final String text;
   final Location location;
 
-  /// The first snippet where this line appears in the book.
+  /// The tag for the first snippet where this line appears in the book.
   final CodeTag start;
 
-  /// The last snippet where this line is removed, or `null` if the line reaches
-  /// the end of the book.
+  /// The tag for the last snippet where this line is removed, or `null` if the
+  /// line reaches the end of the book.
   final CodeTag? end;
 
   SourceLine(this.text, this.location, this.start, this.end);
 
-  /// Returns true if this line exists by the time we reach [tag].
+  @override
+  String toString() {
+    var result = '${text.padRight(72)} // $start';
+    if (end != null) result += ' < $end';
+    return result;
+  }
+
+  /// Returns true if this line exists by the time we reach [tag], including
+  /// code introduced by [tag] itself.
   bool isPresent(CodeTag tag) {
     // If we haven't reached this line's snippet yet.
     if (tag < start) return false;
@@ -36,12 +44,5 @@ class SourceLine {
     if (end case var end? when tag >= end) return false;
 
     return true;
-  }
-
-  @override
-  String toString() {
-    var result = '${text.padRight(72)} // $start';
-    if (end != null) result += ' < $end';
-    return result;
   }
 }

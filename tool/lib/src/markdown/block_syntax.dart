@@ -1,7 +1,7 @@
 import 'package:markdown/markdown.dart';
 
 import '../model/medium.dart';
-import '../model/page2.dart';
+import '../model/page.dart';
 
 /// Parses atx-style headings like `## Heading` and gives them the book's
 /// special handling:
@@ -12,7 +12,7 @@ class BookHeadingSyntax extends BlockSyntax {
   /// Leading `#` define atx-style headings.
   static final _headingPattern = RegExp(r'^(#{1,6}) (.*)$');
 
-  final Page2 _page;
+  final Page _page;
   final Medium _format;
 
   @override

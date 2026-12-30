@@ -5,10 +5,10 @@ import 'package:percolator/percolator.dart';
 
 import '../book_data.dart';
 import '../markdown/markdown.dart';
-import '../model/code_tag2.dart';
+import '../model/code_tag.dart';
 import '../model/medium.dart';
-import '../model/page2.dart';
-import '../model/snippet2.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
 
 final _asidePattern = RegExp(
   r'<aside name="[a-z0-9-]+"( class="[a-z0-9-]+")?>',
@@ -32,25 +32,25 @@ final _asideCommentPattern = RegExp(r' +// \[[-a-z0-9]+\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
 
 /// Generates HTML pages from Markdown and source code for the eBook version.
-class EpubHtmlBuilder extends Builder<Page2> {
+class EpubHtmlBuilder extends Builder<Page> {
   final Medium _media;
 
   new(this._media);
 
   @override
-  bool matches(Key key, Page2 _) {
+  bool matches(Key key, Page _) {
     // The eBook doesn't use the index page.
     return key.basename != 'index';
   }
 
   @override
-  Future<void> build(BuildContext context, Key key, Page2 page) async {
+  Future<void> build(BuildContext context, Key key, Page page) async {
     print('build ebook html for $key');
 
     // Look up all the snippets.
-    var snippets = <CodeTag2, Snippet2>{
+    var snippets = <CodeTag, Snippet>{
       for (var codeTag in page.allCodeTags)
-        codeTag: context.input<Snippet2>(
+        codeTag: context.input<Snippet>(
           Key.join('snippet', page.bookPage.fileName, codeTag.name),
         ),
     };

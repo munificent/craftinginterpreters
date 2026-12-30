@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:percolator/percolator.dart';
 import 'package:tool/src/util/text.dart';
 
-import '../model/book2.dart';
-import '../model/code_tag2.dart';
-import '../model/page2.dart';
-import '../model/source_file2.dart';
+import '../model/book.dart';
+import '../model/code_tag.dart';
+import '../model/page.dart';
+import '../model/source_file.dart';
 import '../util/extensions.dart';
 
 /// Generates source files containing only the snippets up to different points
 /// in the book.
-class SplitSourceBuilder extends Builder<SourceFile2> {
+class SplitSourceBuilder extends Builder<SourceFile> {
   /// If we are splitting at specific snippets within chapters, the map of
   /// chapter titles to snippet names within that chapter.
   ///
@@ -22,7 +22,7 @@ class SplitSourceBuilder extends Builder<SourceFile2> {
   SplitSourceBuilder([this._chapterTags]);
 
   @override
-  bool matches(Key key, SourceFile2 file) {
+  bool matches(Key key, SourceFile file) {
     // Don't split the generated files.
     if (key.basename case 'Expr.java' || 'Stmt.java') return false;
 
@@ -33,11 +33,11 @@ class SplitSourceBuilder extends Builder<SourceFile2> {
   Future<void> build(
     BuildContext context,
     Key key,
-    SourceFile2 sourceFile,
+    SourceFile sourceFile,
   ) async {
     if (_chapterTags case var chapterTags?) {
       for (var (chapterTitle, snippetNames) in chapterTags.pairs) {
-        var page = context.input<Page2>(
+        var page = context.input<Page>(
           Key.join('page', toFileName(chapterTitle)),
         );
 
@@ -49,10 +49,10 @@ class SplitSourceBuilder extends Builder<SourceFile2> {
       }
     } else {
       // No specific tag, so split at the end of every chapter.
-      for (var bookPage in Book2.pages) {
+      for (var bookPage in Book.pages) {
         if (bookPage.language == null) continue;
 
-        var page = context.input<Page2>(Key.join('page', bookPage.fileName));
+        var page = context.input<Page>(Key.join('page', bookPage.fileName));
 
         _splitAt(context, sourceFile, page.lastTag, isSnippet: false);
       }
@@ -63,8 +63,8 @@ class SplitSourceBuilder extends Builder<SourceFile2> {
 
   void _splitAt(
     BuildContext context,
-    SourceFile2 sourceFile,
-    CodeTag2 tag, {
+    SourceFile sourceFile,
+    CodeTag tag, {
     required bool isSnippet,
   }) {
     // Don't put the source file into chapters that don't use its language.

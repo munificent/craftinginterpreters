@@ -1,20 +1,16 @@
 import 'package:markdown/markdown.dart' hide HtmlRenderer;
 
-import '../model/code_tag2.dart';
+import '../model/code_tag.dart';
 import '../model/medium.dart';
-import '../model/page2.dart';
-import '../model/snippet2.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
 import 'block_syntax.dart';
 import 'code_syntax.dart';
 import 'html_renderer.dart';
 import 'inline_syntax.dart';
 import 'xml_renderer.dart';
 
-String renderMarkdown(
-  Page2 page,
-  Medium media,
-  Map<CodeTag2, Snippet2> snippets,
-) {
+String renderMarkdown(Page page, Medium media, Map<CodeTag, Snippet> snippets) {
   var document = Document(
     blockSyntaxes: [
       BookHeadingSyntax(page, media),

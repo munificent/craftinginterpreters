@@ -1,10 +1,10 @@
 import 'package:markdown/markdown.dart';
 
 import '../highlighter.dart';
-import '../model/code_tag2.dart';
+import '../model/code_tag.dart';
 import '../model/medium.dart';
-import '../model/page2.dart';
-import '../model/snippet2.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
 import '../util/extensions.dart';
 import '../util/text.dart';
 
@@ -117,9 +117,9 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 class CodeTagBlockSyntax extends BlockSyntax {
   static final _startPattern = RegExp(r'\^code ([a-z0-9-]+)');
 
-  final Page2 _page;
+  final Page _page;
   final Medium _format;
-  final Map<CodeTag2, Snippet2> _snippets;
+  final Map<CodeTag, Snippet> _snippets;
 
   CodeTagBlockSyntax(this._page, this._format, this._snippets);
 
@@ -143,7 +143,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
     return Text(snippetText);
   }
 
-  String _buildSnippet(CodeTag2 tag, Snippet2 snippet) {
+  String _buildSnippet(CodeTag tag, Snippet snippet) {
     // NOTE: If you change this, be sure to update the baked-in example snippet
     // in introduction.md.
 
@@ -207,7 +207,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
     return buffer.toString();
   }
 
-  List<String> _locationHtmlLines(Snippet2 snippet) {
+  List<String> _locationHtmlLines(Snippet snippet) {
     var result = ['<em>${snippet.sourceFile.nicePath}</em>'];
 
     var html = snippet.location.toHtml(
@@ -257,7 +257,7 @@ void _writeContextHtml(
   buffer.write('</pre>');
 }
 
-String _buildSnippetXml(CodeTag2 tag, Snippet2 snippet) {
+String _buildSnippetXml(CodeTag tag, Snippet snippet) {
   var buffer = StringBuffer();
 
   if (tag.showLocation) buffer.writeln(_locationXml(snippet));
@@ -329,7 +329,7 @@ void _writeContextXml(StringBuffer buffer, List<String> lines, String tag) {
   buffer.write('</context-$tag>');
 }
 
-String _locationXml(Snippet2 snippet) {
+String _locationXml(Snippet snippet) {
   var result = StringBuffer();
   result.write('<location-file>${snippet.sourceFile.nicePath}</location-file>');
 

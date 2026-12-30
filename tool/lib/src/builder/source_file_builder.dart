@@ -1,10 +1,10 @@
 import 'package:percolator/percolator.dart';
 
-import '../model/code_tag2.dart';
+import '../model/code_tag.dart';
 import '../model/location.dart';
-import '../model/page2.dart';
-import '../model/snippet2.dart';
-import '../model/source_file2.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
+import '../model/source_file.dart';
 import '../util/extensions.dart';
 import '../util/text.dart';
 
@@ -33,7 +33,7 @@ final _typedefNamePattern = RegExp(r'^\} (\w+);$');
 /// but shouldn't be treated as one.
 const _keywords = {'new', 'return', 'throw'};
 
-/// Parses a source file to a [SourceFile2].
+/// Parses a source file to a [SourceFile].
 class SourceFileBuilder extends Builder<StringAsset> {
   @override
   bool matches(Key key, StringAsset _) =>
@@ -50,19 +50,19 @@ class SourceFileBuilder extends Builder<StringAsset> {
     var sourceFile = parser.parse();
 
     // Create snippets from the lines in the file.
-    var snippets = <CodeTag2, Snippet2>{};
+    var snippets = <CodeTag, Snippet>{};
     var lineIndex = 0;
     for (var line in sourceFile.lines) {
       var snippet = snippets.putIfAbsent(
         line.start,
-        () => Snippet2(sourceFile, line.start),
+        () => Snippet(sourceFile, line.start),
       );
       snippet.addLine(lineIndex, line);
 
       if (line.end case var end?) {
         var endSnippet = snippets.putIfAbsent(
           end,
-          () => Snippet2(sourceFile, end),
+          () => Snippet(sourceFile, end),
         );
         endSnippet.removeLine(lineIndex, line);
       }
@@ -91,7 +91,7 @@ class SourceFileBuilder extends Builder<StringAsset> {
 
 class _SourceFileParser {
   final BuildContext _context;
-  final SourceFile2 _file;
+  final SourceFile _file;
   final List<String> _lines;
   final List<_ParseState> _states = [];
 
@@ -105,7 +105,7 @@ class _SourceFileParser {
     String path,
     String contents,
   ) {
-    var file = SourceFile2(path);
+    var file = SourceFile(path);
 
     // TODO: Hacky and probably slow. Maybe we should make a FileLinesAsset?
     var lines = contents.split('\n');
@@ -119,14 +119,14 @@ class _SourceFileParser {
 
   _SourceFileParser._(this._context, this._file, this._lines, this._location);
 
-  SourceFile2 parse() {
+  SourceFile parse() {
     for (var i = 0; i < _lines.length; i++) {
       var line = _lines[i].trimRight();
       _updateLocationBefore(line, i);
 
       if (!_updateState(line)) {
         _file.lines.add(
-          SourceLine2(line, _location, _currentState.start, _currentState.end),
+          SourceLine(line, _location, _currentState.start, _currentState.end),
         );
       }
 
@@ -277,14 +277,14 @@ class _SourceFileParser {
   }) {
     startChapter ??= _currentState.start.chapter.title;
 
-    CodeTag2 start;
+    CodeTag start;
     if (startName != null) {
       start = _findCodeTag(startChapter, startName);
     } else {
       start = _currentState.start;
     }
 
-    CodeTag2? end;
+    CodeTag? end;
     if (endChapter != null) {
       end = _findCodeTag(endChapter, endName!);
     }
@@ -296,16 +296,16 @@ class _SourceFileParser {
     _states.removeLast();
   }
 
-  CodeTag2 _findCodeTag(String chapter, String name) {
+  CodeTag _findCodeTag(String chapter, String name) {
     var pageKey = Key.join('page', toFileName(chapter));
-    var snippetPageFile = _context.input<Page2>(pageKey);
+    var snippetPageFile = _context.input<Page>(pageKey);
     return snippetPageFile.findCodeTag(name);
   }
 }
 
 class _ParseState {
-  final CodeTag2 start;
-  final CodeTag2? end;
+  final CodeTag start;
+  final CodeTag? end;
 
   new(this.start, this.end);
 

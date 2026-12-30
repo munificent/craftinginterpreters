@@ -1,12 +1,4 @@
-import 'package:glob/glob.dart';
-import 'package:glob/list_local_fs.dart';
-import 'package:path/path.dart' as p;
-
-import '../input/source_file_parser.dart';
 import '../util/text.dart';
-import 'code_tag.dart';
-import 'page.dart';
-import 'snippet.dart';
 
 const _tableOfContents = {
   '': [
@@ -50,136 +42,152 @@ const _tableOfContents = {
   'Backmatter': ['Appendix I', 'Appendix II'],
 };
 
-/// The contents of the Markdown and source files for the book, loaded and
-/// parsed.
+// TODO: Better names for all this.
+/// The hard-coded metadata about the book that is encoded directly in the
+/// source code here: the table of contents, chapter order, etc.
 class Book {
-  final List<Page> parts = [];
-  final List<Page> frontmatter = [];
-  final List<Page> pages = [];
+  static List<PartPage> get parts => _instance._parts;
+  static List<MatterPage> get frontmatter => _instance._frontmatter;
+  static List<BookPage> get pages => _instance._pages;
 
-  final Map<CodeTag, Snippet> _snippets = {};
+  static BookPage findPage(String fileName) {
+    var page = _instance._pagesByFilename[fileName];
+    if (page != null) return page;
 
-  Book() {
+    throw ArgumentError('No page matching filename "$fileName".');
+  }
+
+  /// Gets the [BookPage] [offset] pages before or after this one.
+  static BookPage? adjacentPage(BookPage start, int offset) {
+    var index = start.orderIndex + offset;
+    if (index < 0 || index >= _instance._pages.length) return null;
+    return _instance._pages[index];
+  }
+
+  /// The lazy-initialized singleton instance.
+  static final _instance = Book._();
+
+  final List<PartPage> _parts = [];
+  final List<MatterPage> _frontmatter = [];
+  final List<BookPage> _pages = [];
+  final Map<String, BookPage> _pagesByFilename = {};
+
+  Book._() {
     var partIndex = 1;
     var chapterIndex = 1;
     var inMatter = false;
 
     // Load the pages.
-    for (var part in _tableOfContents.keys) {
+    for (var partTitle in _tableOfContents.keys) {
       // Front- and backmatter have no names, pages, or numbers.
       var partNumber = '';
-      inMatter = part == '' || part == 'Backmatter';
+      inMatter = partTitle == '' || partTitle == 'Backmatter';
       if (!inMatter) {
         partNumber = partIndex.roman;
         partIndex += 1;
       }
 
       // There is no part page for the frontmatter.
-      Page? partPage;
-      if (part != '') {
-        partPage = Page(part, null, partNumber, pages.length);
-        pages.add(partPage);
-        parts.add(partPage);
+      PartPage? partPage;
+      if (partTitle != '') {
+        partPage = PartPage(partNumber, partTitle, _pagesByFilename.length);
+        _addPage(partPage);
+        _parts.add(partPage);
       }
 
-      for (var chapter in _tableOfContents[part]!) {
-        var chapterNumber = '';
+      for (var pageTitle in _tableOfContents[partTitle]!) {
+        var pageNumber = '';
         if (inMatter) {
           // Front- and backmatter chapters are specially numbered.
-          if (chapter == 'Appendix I') {
-            chapterNumber = 'A1';
-          } else if (chapter == 'Appendix II') {
-            chapterNumber = 'A2';
+          if (pageTitle == 'Appendix I') {
+            pageNumber = 'A1';
+          } else if (pageTitle == 'Appendix II') {
+            pageNumber = 'A2';
           }
         } else {
-          chapterNumber = chapterIndex.toString();
+          pageNumber = chapterIndex.toString();
           chapterIndex++;
         }
 
-        var page = Page(chapter, partPage, chapterNumber, pages.length);
-        pages.add(page);
         if (partPage != null) {
-          partPage.chapters.add(page);
-        } else {
-          frontmatter.add(page);
-        }
-      }
-    }
-
-    // Load the source files.
-    for (var language in ['java', 'c']) {
-      for (var file in Glob('$language/**.{c,h,java}').listSync()) {
-        var shortPath = p.relative(file.path, from: language);
-        var sourceFile = SourceFileParser(this, file.path, shortPath).parse();
-
-        // Create snippets from the lines in the file.
-        var lineIndex = 0;
-        for (var line in sourceFile.lines) {
-          var snippet = _snippets.putIfAbsent(
-            line.start,
-            () => Snippet(sourceFile, line.start),
+          var chapterPage = ChapterPage(
+            pageNumber,
+            pageTitle,
+            partPage,
+            _pagesByFilename.length,
           );
-          snippet.addLine(lineIndex, line);
-
-          if (line.end case var end?) {
-            var endSnippet = _snippets.putIfAbsent(
-              end,
-              () => Snippet(sourceFile, end),
-            );
-            endSnippet.removeLine(lineIndex, line);
-          }
-
-          lineIndex++;
+          _addPage(chapterPage);
+          partPage.chapters.add(chapterPage);
+        } else {
+          var matterPage = MatterPage(
+            pageNumber,
+            pageTitle,
+            _pagesByFilename.length,
+          );
+          _addPage(matterPage);
+          _frontmatter.add(matterPage);
         }
       }
     }
+  }
 
-    for (var snippet in _snippets.values) {
-      if (snippet.tag.name == 'not-yet') continue;
-      if (snippet.tag.name == 'omit') continue;
-      snippet.calculateContext();
+  void _addPage(BookPage page) {
+    assert(_pages.length == page.orderIndex);
+
+    _pagesByFilename[page.fileName] = page;
+    _pages.add(page);
+  }
+}
+
+sealed class BookPage {
+  /// The part or chapter number like "III" or "13".
+  final String number;
+  final String title;
+
+  final int orderIndex;
+
+  new(this.number, this.title, this.orderIndex);
+
+  String get fileName => toFileName(title);
+
+  String get shortName {
+    var words = title.split(' ');
+    var word = words.first.toLowerCase();
+    if (word == 'a' || word == 'the') word = words[1].toLowerCase();
+
+    return 'chap${number.padLeft(2, '0')}_$word';
+  }
+
+  String get template {
+    if (title == 'Crafting Interpreters') return 'index';
+    if (title == 'Table of Contents') return 'contents';
+    return 'page';
+  }
+
+  /// The code language used for this chapter page or `null` if this isn't one
+  /// of the main chapter pages.
+  String? get language {
+    if (this case ChapterPage(:var part)) {
+      if (part.title == 'A Tree-Walk Interpreter') return 'java';
+      if (part.title == 'A Bytecode Virtual Machine') return 'c';
     }
+    return null;
   }
+}
 
-  /// Looks for a page with [title].
-  Page findChapter(String title) =>
-      pages.firstWhere((page) => page.title == title);
+class MatterPage extends BookPage {
+  new(super.number, super.title, super.orderIndex);
+}
 
-  /// Looks for a page with [number];
-  Page findNumber(String number) =>
-      pages.firstWhere((page) => page.numberString == number);
+class ChapterPage extends BookPage {
+  /// The [Part] that contains this chapter.
+  final PartPage part;
 
-  /// Gets the [Page] [offset] pages before or after this one.
-  Page? adjacentPage(Page start, int offset) {
-    var index = pages.indexOf(start) + offset;
-    if (index < 0 || index >= pages.length) return null;
-    return pages[index];
-  }
+  new(super.number, super.title, this.part, super.orderIndex);
+}
 
-  Snippet? findSnippet(CodeTag tag) => _snippets[tag];
+class PartPage extends BookPage {
+  final List<ChapterPage> chapters = [];
 
-  /// Gets the last snippet that appears in [page].
-  ///
-  /// Note: Not very fast.
-  Snippet lastSnippet(Page page) {
-    Snippet? last;
-    for (var snippet in _snippets.values) {
-      if (snippet.tag.chapter != page) continue;
-      if (last == null || snippet.tag > last.tag) last = snippet;
-    }
-
-    return last!;
-  }
-
-  /// Find the [CodeTag] with [name] on [page].
-  ///
-  /// Note: Not very fast.
-  CodeTag findTag(Page page, String name) {
-    for (var tag in _snippets.keys) {
-      if (tag.chapter != page) continue;
-      if (tag.name == name) return tag;
-    }
-
-    throw ArgumentError("Could not find tag '$name' in '${page.title}'.");
-  }
+  new(super.number, super.title, super.orderIndex);
 }

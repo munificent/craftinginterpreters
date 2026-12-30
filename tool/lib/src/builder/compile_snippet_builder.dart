@@ -5,10 +5,10 @@ import 'package:path/path.dart' as p;
 import 'package:percolator/percolator.dart';
 import 'package:pool/pool.dart';
 
-import '../model/snippet2.dart';
+import '../model/snippet.dart';
 import '../util/term.dart' as term;
 
-class CompileSnippetBuilder extends Builder<Snippet2> {
+class CompileSnippetBuilder extends Builder<Snippet> {
   final Pool _pool = Pool(Platform.numberOfProcessors);
 
   final Map<String, List<String>> _chapterTags;
@@ -16,7 +16,7 @@ class CompileSnippetBuilder extends Builder<Snippet2> {
   CompileSnippetBuilder(this._chapterTags);
 
   @override
-  bool matches(Key key, Snippet2 snippet) {
+  bool matches(Key key, Snippet snippet) {
     // Must be one of the snippets that we expect to compile.
     var chapter = _chapterTags[snippet.tag.chapter.title];
     if (chapter == null) return false;
@@ -24,7 +24,7 @@ class CompileSnippetBuilder extends Builder<Snippet2> {
   }
 
   @override
-  Future<void> build(BuildContext context, Key key, Snippet2 snippet) async {
+  Future<void> build(BuildContext context, Key key, Snippet snippet) async {
     print('Compiling ${snippet.tag}...');
 
     var tag = snippet.tag;

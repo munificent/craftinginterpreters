@@ -1,24 +1,27 @@
-import '../util/ordering.dart';
-import 'page.dart';
+import '../util/ordering.dart' show Ordering;
+import 'book.dart';
 
 class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
-  final Page chapter;
+  /// The chapter where this tag appears.
+  final BookPage chapter;
+
+  /// The name of this code snippet.
   final String name;
 
   /// The zero-based index of the tag in the order that it appears on the page.
   final int _index;
 
   /// Number of preceding lines of context to show.
-  final int beforeCount;
+  final int contextBefore;
 
   /// Number of trailing lines of context to show.
-  final int afterCount;
+  final int contextAfter;
 
   /// Whether to show location information.
   final bool showLocation;
 
   factory CodeTag(
-    Page chapter,
+    BookPage chapter,
     String name,
     int index,
     int beforeCount,
@@ -44,27 +47,23 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
     this.chapter,
     this.name,
     this._index,
-    this.beforeCount,
-    this.afterCount,
+    this.contextBefore,
+    this.contextAfter,
     this.showLocation,
   );
 
   /// Gets the name of the directory used for this tag when the code is split
   /// at this tag's snippet.
-  String get directory {
-    var index = _index.toString().padLeft(2, '0');
-    return '$index-$name';
-  }
+  String get directory => '${_index.toString().padLeft(2, '0')}-$name';
 
   @override
   int compareTo(CodeTag other) {
-    if (chapter.ordinal != other.chapter.ordinal) {
-      return chapter.ordinal.compareTo(other.chapter.ordinal);
-    }
+    var pageOrder = chapter.orderIndex.compareTo(other.chapter.orderIndex);
+    if (pageOrder != 0) return pageOrder;
 
     return _index.compareTo(other._index);
   }
 
   @override
-  String toString() => 'Tag(${chapter.ordinal}|$_index: $chapter $name)';
+  String toString() => 'Tag(${chapter.fileName} / $name)';
 }

@@ -5,10 +5,10 @@ import 'package:percolator/percolator.dart';
 
 import '../book_data.dart';
 import '../markdown/markdown.dart';
-import '../model/code_tag2.dart';
+import '../model/code_tag.dart';
 import '../model/medium.dart';
-import '../model/page2.dart';
-import '../model/snippet2.dart';
+import '../model/page.dart';
+import '../model/snippet.dart';
 
 /// Aside comment marker in highlighted code.
 final _asideHighlightedCommentPattern = RegExp(
@@ -28,9 +28,9 @@ final _asideCommentPattern = RegExp(r' +// \[([-a-z0-9]+)\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 
 /// Generates HTML pages from Markdown and source code.
-class HtmlBuilder extends Builder<Page2> {
+class HtmlBuilder extends Builder<Page> {
   @override
-  Future<void> build(BuildContext context, Key key, Page2 page) async {
+  Future<void> build(BuildContext context, Key key, Page page) async {
     // var proseCount = 0;
     // var codeLineCount = 0;
     // for (var line in page.lines) {
@@ -58,9 +58,9 @@ class HtmlBuilder extends Builder<Page2> {
     // }
 
     // Look up all the snippets.
-    var snippets = <CodeTag2, Snippet2>{
+    var snippets = <CodeTag, Snippet>{
       for (var codeTag in page.allCodeTags)
-        codeTag: context.input<Snippet2>(
+        codeTag: context.input<Snippet>(
           Key.join('snippet', page.bookPage.fileName, codeTag.name),
         ),
     };
