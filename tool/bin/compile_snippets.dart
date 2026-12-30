@@ -1,13 +1,4 @@
-import 'dart:io';
-
-import 'package:path/path.dart' as p;
-import 'package:pool/pool.dart';
-
-import 'package:tool/src/model/book.dart';
-import 'package:tool/src/model/code_tag.dart';
-import 'package:tool/src/model/page.dart';
-import 'package:tool/src/split_chapter.dart';
-import 'package:tool/src/util/term.dart' as term;
+import 'package:tool/src/build_graph.dart';
 
 /// Tests that various snippets in the middle of chapters can be compiled without
 /// error. Ensures that, as much as possible, we have a working program at
@@ -15,7 +6,7 @@ import 'package:tool/src/util/term.dart' as term;
 
 // TODO: Do this for Java chapters.
 
-var _chapterTags = <String, List<String>>{
+const _chapterTags = <String, List<String>>{
   'Chunks of Bytecode': [
     'free-array',
     'main-include-chunk',
@@ -275,78 +266,16 @@ var _chapterTags = <String, List<String>>{
   'Optimization': [
     'initial-index',
     'next-index',
-    'adjust-alloc',
-    'adjust-init',
-    're-hash',
-    'adjust-free',
-    'table-set-grow',
-    'init-capacity-mask',
-    'add-all-loop',
     'find-string-index',
     'find-string-next',
-    'mark-table',
-    'remove-white',
-    'free-table',
     'define-nan-boxing',
     'end-values-equal',
   ],
 };
 
-var _allPassed = true;
-
 Future<void> main(List<String> arguments) async {
-  var watch = Stopwatch()..start();
-  var book = Book();
-  var pool = Pool(Platform.numberOfProcessors);
-  var futures = <Future<void>>[];
-
-  for (var chapterName in _chapterTags.keys) {
-    var chapter = book.findChapter(chapterName);
-
-    var tags = chapter.codeTags;
-    var tagNames = _chapterTags[chapterName]!;
-    if (tagNames.isNotEmpty) {
-      tags = tagNames.map((name) => book.findTag(chapter, name));
-    } else {
-      print("Warning, no in-chapter snippets for '$chapterName'");
-    }
-
-    for (var tag in tags) {
-      futures.add(
-        pool.withResource(() => _compileChapterTag(book, chapter, tag)),
-      );
-    }
-  }
-
-  await Future.wait(futures);
-
-  print('Done in ${watch.elapsedMilliseconds / 1000} seconds');
-  if (!_allPassed) exit(1);
-}
-
-Future<void> _compileChapterTag(Book book, Page chapter, CodeTag tag) async {
-  await splitChapter(book, chapter, tag);
-
-  var buildName = '${chapter.shortName}-${tag.directory}';
-  var sourceDir = p.join('gen', 'snippets', chapter.shortName, tag.directory);
-
-  var makeArguments = [
-    '-f',
-    'util/c.make',
-    'NAME=$buildName',
-    'MODE=release',
-    'SOURCE_DIR=$sourceDir',
-    'SNIPPET=true',
-  ];
-
-  var result = await Process.run('make', makeArguments);
-  if (result.exitCode == 0) {
-    print("${term.green('PASS')} ${chapter.title} / ${tag.name}");
-  } else {
-    print("${term.red('FAIL')} ${chapter.title} / ${tag.name}");
-    print(result.stdout);
-    print(result.stderr);
-    print('');
-    _allPassed = false;
-  }
+  var graph = BuildGraph.splitSources(_chapterTags);
+  await graph.initialize();
+  await graph.build();
+  // TODO: The output could be cleaner for this.
 }

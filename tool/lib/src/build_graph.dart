@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:percolator/file_asset.dart';
 import 'package:percolator/percolator.dart';
 
+import 'builder/compile_snippet_builder.dart';
 import 'builder/epub_html_builder.dart';
 import 'builder/html_builder.dart';
 import 'builder/output_file_builder.dart';
@@ -42,12 +43,19 @@ class BuildGraph {
     return BuildGraph._(builders);
   }
 
-  factory splitChapters() {
+  /// Creates a build graph that splits source files into the state that they
+  /// appear at different points in the book.
+  ///
+  /// If [chapterTags] is given, then generates sources that include all code up
+  /// to each tag in each chapter. If omitted, splits all sources in the code
+  /// as it exists at the end of every chapter.
+  factory splitSources([Map<String, List<String>>? chapterTags]) {
     var builders = [
       PageBuilder(),
       SourceFileBuilder(),
-      SplitSourceBuilder(),
+      SplitSourceBuilder(chapterTags),
       OutputFileBuilder('gen'),
+      if (chapterTags != null) CompileSnippetBuilder(chapterTags),
     ];
 
     return BuildGraph._(builders);

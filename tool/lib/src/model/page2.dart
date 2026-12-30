@@ -112,7 +112,8 @@ class Page2 {
     var codeTag = _codeTags[name];
     if (codeTag != null) return codeTag;
 
-    throw ArgumentError("Could not find code tag '$name'.");
+    print(_codeTags.pairs.join('\n'));
+    throw ArgumentError('No tag named "$name" in page "${bookPage.title}".');
   }
 
   static CodeTag2 _parseCodeTAg(
