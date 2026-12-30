@@ -49,7 +49,7 @@ class EpubHtmlBuilder extends Builder<Page2> {
 
     // Look up all the snippets.
     var snippets = <CodeTag2, Snippet2>{
-      for (var codeTag in page.codeTags.values)
+      for (var codeTag in page.allCodeTags)
         codeTag: context.input<Snippet2>(
           Key.join('snippet', page.bookPage.fileName, codeTag.name),
         ),

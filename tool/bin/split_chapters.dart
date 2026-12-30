@@ -1,10 +1,7 @@
-import 'package:tool/src/model/book.dart';
-import 'package:tool/src/split_chapter.dart';
+import 'package:tool/src/build_graph.dart';
 
-void main(List<String> arguments) {
-  var book = Book();
-  for (var page in book.pages) {
-    if (page.language == null) continue;
-    splitChapter(book, page);
-  }
+void main(List<String> arguments) async {
+  var graph = BuildGraph.splitChapters();
+  await graph.initialize();
+  await graph.build();
 }

@@ -58,7 +58,7 @@ class Snippet2 {
       i--
     ) {
       var line = sourceFile.lines[i];
-      if (!_isPresent(line)) continue;
+      if (!line.isPresent(codeTag)) continue;
       contextBefore.insert(0, line.text);
     }
 
@@ -69,7 +69,7 @@ class Snippet2 {
       i++
     ) {
       var line = sourceFile.lines[i];
-      if (_isPresent(line)) contextAfter.add(line.text);
+      if (line.isPresent(codeTag)) contextAfter.add(line.text);
     }
 
     // Get the preceding location.
@@ -78,7 +78,7 @@ class Snippet2 {
     int checkedLines = 0;
     for (var i = _firstLine - 1; i >= 0 && checkedLines <= 4; i--) {
       var line = sourceFile.lines[i];
-      if (!_isPresent(line)) continue;
+      if (!line.isPresent(codeTag)) continue;
       checkedLines++;
 
       // Store the most precise preceding location we find.
@@ -92,7 +92,7 @@ class Snippet2 {
     var hasCodeBefore = contextBefore.isNotEmpty;
     var hasCodeAfter = contextAfter.isNotEmpty;
     for (var i = _firstLine - 1; !hasCodeBefore && i >= 0; i--) {
-      hasCodeBefore = _isPresent(sourceFile.lines[i]);
+      hasCodeBefore = sourceFile.lines[i].isPresent(codeTag);
     }
 
     for (
@@ -100,7 +100,7 @@ class Snippet2 {
       !hasCodeAfter && i < sourceFile.lines.length;
       i++
     ) {
-      hasCodeAfter = _isPresent(sourceFile.lines[i]);
+      hasCodeAfter = sourceFile.lines[i].isPresent(codeTag);
     }
 
     if (!hasCodeBefore) {
@@ -115,16 +115,5 @@ class Snippet2 {
       added.removeAt(0);
       removed.removeLast();
     }
-  }
-
-  /// Returns true if this line exists by the time we reach [tag].
-  bool _isPresent(SourceLine2 line) {
-    // If we haven't reached this line's snippet yet.
-    if (tag < line.start) return false;
-
-    // If we are past the snippet where it is removed.
-    if (line.end case var end? when tag >= end) return false;
-
-    return true;
   }
 }

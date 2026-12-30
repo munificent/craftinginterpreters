@@ -1,9 +1,8 @@
 import 'dart:io';
 
-import 'package:tool/src/util/extensions.dart';
-
 import '../model/code_tag.dart';
 import '../model/page.dart';
+import '../util/extensions.dart';
 import '../util/text.dart';
 
 final _codePattern = RegExp(r'^\^code ([-a-z0-9]+)( \(([^)]+)\))?$');

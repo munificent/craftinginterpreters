@@ -1,6 +1,6 @@
 import 'package:percolator/percolator.dart';
-import 'package:tool/src/model/code_tag2.dart';
 
+import '../model/code_tag2.dart';
 import '../model/location.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
@@ -49,8 +49,6 @@ class SourceFileBuilder extends Builder<StringAsset> {
     var parser = SourceFileParser2(context, relative, source);
     var sourceFile = parser.parse();
 
-    // context.output(Key.join('source', key), sourceFile);
-
     // Create snippets from the lines in the file.
     var snippets = <SnippetTag, Snippet2>{};
     var lineIndex = 0;
@@ -77,6 +75,8 @@ class SourceFileBuilder extends Builder<StringAsset> {
       if (snippet.tag.name == 'omit') continue;
       snippet.calculateContext();
     }
+
+    context.output(Key.join('source', key), sourceFile);
 
     for (var snippet in snippets.values) {
       context.output(
@@ -373,12 +373,10 @@ class SourceFileParser2 {
     return SnippetTag(chapter, name, _findCodeTag(chapter, name));
   }
 
-  CodeTag2? _findCodeTag(String chapter, String name) {
-    if (name == 'omit') return null;
+  CodeTag2 _findCodeTag(String chapter, String name) {
     var pageKey = Key.join('page', toFileName(chapter));
     var snippetPageFile = _context.input<Page2>(pageKey);
-    var codeTag = snippetPageFile.codeTags[name];
-    return codeTag;
+    return snippetPageFile.findCodeTag(name);
   }
 }
 

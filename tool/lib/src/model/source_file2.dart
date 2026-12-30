@@ -34,8 +34,26 @@ class SourceLine2 {
     if (end != null) result += ' < $end';
     return result;
   }
+
+  /// Returns true if this line exists by the time we reach [tag], including
+  /// code introduced by [tag] itself.
+  bool isPresent(CodeTag2 tag) {
+    if (start.codeTag == null) {
+      // TODO: Not sure about this.
+      return false;
+    }
+
+    // If we haven't reached this line's snippet yet.
+    if (tag < start.codeTag!) return false;
+
+    // If we are past the snippet where it is removed.
+    if (end case var end? when tag >= end.codeTag!) return false;
+
+    return true;
+  }
 }
 
+// TODO: Merge this with CodeTag2?
 class SnippetTag with Ordering<SnippetTag> implements Comparable<SnippetTag> {
   final String chapterTitle;
   final String name;

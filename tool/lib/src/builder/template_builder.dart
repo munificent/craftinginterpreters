@@ -1,7 +1,8 @@
 import 'package:betwixt/betwixt.dart';
 import 'package:percolator/percolator.dart';
 import 'package:source_span/source_span.dart';
-import 'package:tool/src/model/medium.dart' show Medium;
+
+import '../model/medium.dart';
 
 /// Parses a Betwixt HTML file to a [Template].
 class TemplateBuilder extends Builder<StringAsset> {

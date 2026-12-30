@@ -8,51 +8,12 @@ final _headingPattern = RegExp(r'^(#{1,3}) ');
 final _beforePattern = RegExp(r'(\d+) before');
 final _afterPattern = RegExp(r'(\d+) after');
 
-CodeTag2 _createCodeTag(
-  BookPage page,
-  int index,
-  String name,
-  String? options,
-) {
-  // Parse the location annotations after the name, if present.
-  var showLocation = true;
-  var beforeCount = 0;
-  var afterCount = 0;
-
-  if (options != null) {
-    for (var option in options.split(', ')) {
-      if (option == 'no location') {
-        showLocation = false;
-        continue;
-      }
-
-      if (_beforePattern.match1(option) case var count?) {
-        beforeCount = int.parse(count);
-        continue;
-      }
-
-      if (_afterPattern.match1(option) case var count?) {
-        afterCount = int.parse(count);
-        continue;
-      }
-
-      throw "Unknown code option '$option'";
-    }
-  }
-
-  return CodeTag2(
-    name,
-    page.orderIndex,
-    index,
-    beforeCount,
-    afterCount,
-    showLocation,
-  );
-}
-
 // TODO: Name.
 /// The data for a page parsed from the Markdown source.
 class Page2 {
+  static const String _omit = 'omit';
+  static const String _notYet = 'not-yet';
+
   final BookPage bookPage;
   final List<String> lines;
   final Map<String, Heading> headings;
@@ -61,14 +22,24 @@ class Page2 {
   /// The name of the design note in this page, or `null` if there is none.
   final String? designNote;
 
-  final Map<String, CodeTag2> codeTags;
+  Iterable<CodeTag2> get allCodeTags => _codeTags.values;
+
+  final Map<String, CodeTag2> _codeTags;
+
+  /// The code tag that follows all other tags in the page.
+  CodeTag2 get lastTag => _codeTags[_notYet]!;
 
   /// Parses the contents of the Markdown file for [page] to extract its metadata,
   /// code tags, section headings, etc.
   factory parse(String fileName, List<String> lines) {
     var bookPage = Book2.findPage(fileName);
     var headings = <String, Heading>{};
-    var codeTagsByName = <String, CodeTag2>{};
+    var codeTagsByName = {
+      // Add fake tags for the placeholders.
+      _omit: CodeTag2(_omit, bookPage.orderIndex, 9998, 0, 0, false),
+      _notYet: CodeTag2(_notYet, bookPage.orderIndex, 9999, 0, 0, false),
+    };
+
     String? designNote;
     var hasChallenges = false;
 
@@ -79,7 +50,7 @@ class Page2 {
       var line = lines[i];
 
       if (_codePattern.firstMatch(line) case var match?) {
-        var codeTag = _createCodeTag(
+        var codeTag = _parseCodeTAg(
           bookPage,
           codeTagsByName.length,
           match[1]!,
@@ -117,18 +88,6 @@ class Page2 {
       }
     }
 
-    //  # Validate that every snippet for the chapter is included.
-    //  for name, snippet in snippets.items():
-    //    if name != 'not-yet' and name != 'omit' and snippet != False:
-    //      errors.append("Unused snippet {}".format(name))
-    //
-    //  # Show any errors at the top of the file.
-    //  if errors:
-    //    error_markdown = ""
-    //    for error in errors:
-    //      error_markdown += "**Error: {}**\n\n".format(error)
-    //    contents = error_markdown + contents
-    //
     return Page2._(
       bookPage,
       lines,
@@ -145,23 +104,56 @@ class Page2 {
     this.headings,
     this.hasChallenges,
     this.designNote,
-    this.codeTags,
+    this._codeTags,
   );
 
   CodeTag2 findCodeTag(String name) {
-    // TODO: Needed?
-    const pageIndex = 999;
-
-    // Return fake tags for the placeholders.
-    if (name == 'omit') return CodeTag2('omit', pageIndex, 9998, 0, 0, false);
-    if (name == 'not-yet') {
-      return CodeTag2('omit', pageIndex, 9999, 0, 0, false);
-    }
-
-    var codeTag = codeTags[name];
+    var codeTag = _codeTags[name];
     if (codeTag != null) return codeTag;
 
     throw ArgumentError("Could not find code tag '$name'.");
+  }
+
+  static CodeTag2 _parseCodeTAg(
+    BookPage page,
+    int index,
+    String name,
+    String? options,
+  ) {
+    // Parse the location annotations after the name, if present.
+    var showLocation = true;
+    var beforeCount = 0;
+    var afterCount = 0;
+
+    if (options != null) {
+      for (var option in options.split(', ')) {
+        if (option == 'no location') {
+          showLocation = false;
+          continue;
+        }
+
+        if (_beforePattern.match1(option) case var count?) {
+          beforeCount = int.parse(count);
+          continue;
+        }
+
+        if (_afterPattern.match1(option) case var count?) {
+          afterCount = int.parse(count);
+          continue;
+        }
+
+        throw "Unknown code option '$option'";
+      }
+    }
+
+    return CodeTag2(
+      name,
+      page.orderIndex,
+      index,
+      beforeCount,
+      afterCount,
+      showLocation,
+    );
   }
 }
 

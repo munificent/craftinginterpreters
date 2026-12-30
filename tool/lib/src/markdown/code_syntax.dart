@@ -1,11 +1,11 @@
 import 'package:markdown/markdown.dart';
-import 'package:tool/src/util/extensions.dart';
 
 import '../highlighter.dart';
 import '../model/code_tag2.dart';
 import '../model/medium.dart';
 import '../model/page2.dart';
 import '../model/snippet2.dart';
+import '../util/extensions.dart';
 import '../util/text.dart';
 
 /// Custom code block formatter that uses our syntax highlighter.

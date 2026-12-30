@@ -1,4 +1,6 @@
-class CodeTag2 implements Comparable<CodeTag2> {
+import '../util/ordering.dart' show Ordering;
+
+class CodeTag2 with Ordering<CodeTag2> implements Comparable<CodeTag2> {
   final String name;
 
   /// The zero-based index of the page containing this code in the order the

@@ -8,7 +8,9 @@ import 'package:tool/src/model/medium.dart';
 
 Future<void> main(List<String> arguments) async {
   var xmlDirectory = Directory(p.join('build', 'xml'));
-  await xmlDirectory.delete(recursive: true);
+  if (await xmlDirectory.exists()) {
+    await xmlDirectory.delete(recursive: true);
+  }
 
   var graph = BuildGraph(Medium.print);
   await graph.initialize();

@@ -5,10 +5,10 @@ import 'package:glob/list_local_fs.dart';
 import 'package:path/path.dart' as p;
 import 'package:pool/pool.dart';
 
-import 'package:tool/src/input/source_file_parser.dart';
-import 'package:tool/src/model/book.dart';
-import 'package:tool/src/model/code_tag.dart';
-import 'package:tool/src/model/page.dart';
+import 'input/source_file_parser.dart';
+import 'model/book.dart';
+import 'model/code_tag.dart';
+import 'model/page.dart';
 
 /// Don't do too many file operations at once or we risk running out of file
 /// descriptors.

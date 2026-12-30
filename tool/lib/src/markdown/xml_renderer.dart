@@ -1,5 +1,6 @@
 import 'package:markdown/markdown.dart';
-import 'package:tool/src/util/extensions.dart';
+
+import '../util/extensions.dart';
 
 final _imagePathPattern = RegExp(r'"([^"]+.png)"');
 

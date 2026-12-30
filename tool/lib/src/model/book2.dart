@@ -150,10 +150,28 @@ sealed class BookPage {
 
   String get fileName => toFileName(title);
 
+  String get shortName {
+    var words = title.split(' ');
+    var word = words.first.toLowerCase();
+    if (word == 'a' || word == 'the') word = words[1].toLowerCase();
+
+    return 'chap${number.padLeft(2, '0')}_$word';
+  }
+
   String get template {
     if (title == 'Crafting Interpreters') return 'index';
     if (title == 'Table of Contents') return 'contents';
     return 'page';
+  }
+
+  /// The code language used for this chapter page or `null` if this isn't one
+  /// of the main chapter pages.
+  String? get language {
+    if (this case ChapterPage(:var part)) {
+      if (part.title == 'A Tree-Walk Interpreter') return 'java';
+      if (part.title == 'A Bytecode Virtual Machine') return 'c';
+    }
+    return null;
   }
 }
 

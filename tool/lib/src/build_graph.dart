@@ -12,6 +12,7 @@ import 'builder/output_file_builder.dart';
 import 'builder/page_builder.dart';
 import 'builder/sass_builder.dart';
 import 'builder/source_file_builder.dart';
+import 'builder/split_source_builder.dart';
 import 'builder/template_builder.dart';
 import 'builder/xml_builder.dart';
 import 'model/medium.dart';
@@ -30,7 +31,23 @@ class BuildGraph {
         .print => XmlBuilder(),
         .ePub || .kindle => EpubHtmlBuilder(media),
       },
-      OutputFileBuilder(media),
+      OutputFileBuilder(switch (media) {
+        .web => 'site',
+        .print => 'build/xml',
+        .ePub => 'build/epub',
+        .kindle => 'build/kindle',
+      }),
+    ];
+
+    return BuildGraph._(builders);
+  }
+
+  factory splitChapters() {
+    var builders = [
+      PageBuilder(),
+      SourceFileBuilder(),
+      SplitSourceBuilder(),
+      OutputFileBuilder('gen'),
     ];
 
     return BuildGraph._(builders);
