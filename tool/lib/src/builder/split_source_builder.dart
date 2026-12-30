@@ -37,6 +37,8 @@ class SplitSourceBuilder extends Builder<SourceFile2> {
         context.output(outputKey, splitSource);
       }
     }
+
+    print('Split "${sourceFile.path}" into chapters');
   }
 
   String _splitAtChapter(SourceFile2 sourceFile, Page2 chapter) {

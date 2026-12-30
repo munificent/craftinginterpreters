@@ -184,7 +184,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
       snippet.sourceFile.language,
       snippet.added,
       _format,
-      preClass: tag.beforeCount > 0 || tag.afterCount > 0 ? 'insert' : null,
+      preClass: tag.contextBefore > 0 || tag.contextAfter > 0 ? 'insert' : null,
     );
     buffer.write(added);
 
@@ -274,14 +274,14 @@ String _buildSnippetXml(CodeTag2 tag, Snippet2 snippet) {
   // Use different tags based on whether there is context before, after,
   // neither, or both.
   String insertTag;
-  if (tag.beforeCount > 0) {
-    if (tag.afterCount > 0) {
+  if (tag.contextBefore > 0) {
+    if (tag.contextAfter > 0) {
       insertTag = 'interpreter-between';
     } else {
       insertTag = 'interpreter-after';
     }
   } else {
-    if (tag.afterCount > 0) {
+    if (tag.contextAfter > 0) {
       insertTag = 'interpreter-before';
     } else {
       insertTag = 'interpreter';

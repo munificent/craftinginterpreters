@@ -1,9 +1,11 @@
+import 'package:tool/src/model/code_tag2.dart';
+
 import 'location.dart';
 import 'source_file2.dart';
 
 class Snippet2 {
   final SourceFile2 sourceFile;
-  final SnippetTag tag;
+  final CodeTag2 tag;
 
   Location get location => _location!;
   Location? _location;
@@ -47,29 +49,25 @@ class Snippet2 {
 
   /// Calculate the surrounding context information for this snippet.
   void calculateContext() {
-    // Shouldn't calculate context on omitted code.
-    // TODO: Come up with a cleaner way to do this.
-    var codeTag = tag.codeTag!;
-
     // Get the preceding lines.
     for (
       var i = _firstLine - 1;
-      i >= 0 && contextBefore.length < codeTag.beforeCount;
+      i >= 0 && contextBefore.length < tag.contextBefore;
       i--
     ) {
       var line = sourceFile.lines[i];
-      if (!line.isPresent(codeTag)) continue;
+      if (!line.isPresent(tag)) continue;
       contextBefore.insert(0, line.text);
     }
 
     // Get the following lines.
     for (
       var i = _lastLine + 1;
-      i < sourceFile.lines.length && contextAfter.length < codeTag.afterCount;
+      i < sourceFile.lines.length && contextAfter.length < tag.contextAfter;
       i++
     ) {
       var line = sourceFile.lines[i];
-      if (line.isPresent(codeTag)) contextAfter.add(line.text);
+      if (line.isPresent(tag)) contextAfter.add(line.text);
     }
 
     // Get the preceding location.
@@ -78,7 +76,7 @@ class Snippet2 {
     int checkedLines = 0;
     for (var i = _firstLine - 1; i >= 0 && checkedLines <= 4; i--) {
       var line = sourceFile.lines[i];
-      if (!line.isPresent(codeTag)) continue;
+      if (!line.isPresent(tag)) continue;
       checkedLines++;
 
       // Store the most precise preceding location we find.
@@ -92,7 +90,7 @@ class Snippet2 {
     var hasCodeBefore = contextBefore.isNotEmpty;
     var hasCodeAfter = contextAfter.isNotEmpty;
     for (var i = _firstLine - 1; !hasCodeBefore && i >= 0; i--) {
-      hasCodeBefore = sourceFile.lines[i].isPresent(codeTag);
+      hasCodeBefore = sourceFile.lines[i].isPresent(tag);
     }
 
     for (
@@ -100,7 +98,7 @@ class Snippet2 {
       !hasCodeAfter && i < sourceFile.lines.length;
       i++
     ) {
-      hasCodeAfter = sourceFile.lines[i].isPresent(codeTag);
+      hasCodeAfter = sourceFile.lines[i].isPresent(tag);
     }
 
     if (!hasCodeBefore) {

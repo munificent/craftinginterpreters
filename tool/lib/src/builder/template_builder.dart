@@ -38,6 +38,8 @@ class TemplateBuilder extends Builder<StringAsset> {
       var outputKey = Key.join('template', key.relativeTo(_templateDirectory));
       context.output(outputKey, template);
     }
+
+    print('Compiled template "$key"');
   }
 }
 

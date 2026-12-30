@@ -46,11 +46,11 @@ class SourceFileBuilder extends Builder<StringAsset> {
         : key.relativeTo('c').toString();
 
     var source = await asset.readString();
-    var parser = SourceFileParser2(context, relative, source);
+    var parser = _SourceFileParser(context, relative, source);
     var sourceFile = parser.parse();
 
     // Create snippets from the lines in the file.
-    var snippets = <SnippetTag, Snippet2>{};
+    var snippets = <CodeTag2, Snippet2>{};
     var lineIndex = 0;
     for (var line in sourceFile.lines) {
       var snippet = snippets.putIfAbsent(
@@ -80,19 +80,16 @@ class SourceFileBuilder extends Builder<StringAsset> {
 
     for (var snippet in snippets.values) {
       context.output(
-        Key.join(
-          'snippet',
-          toFileName(snippet.tag.chapterTitle),
-          snippet.tag.name,
-        ),
+        Key.join('snippet', snippet.tag.chapter.fileName, snippet.tag.name),
         snippet,
       );
     }
+
+    print('Parsed "$key"');
   }
 }
 
-// TODO: Merge with above?
-class SourceFileParser2 {
+class _SourceFileParser {
   final BuildContext _context;
   final SourceFile2 _file;
   final List<String> _lines;
@@ -103,7 +100,7 @@ class SourceFileParser2 {
   Location _location;
   Location? _locationBeforeBlock;
 
-  factory SourceFileParser2(
+  factory _SourceFileParser(
     BuildContext context,
     String path,
     String contents,
@@ -117,38 +114,14 @@ class SourceFileParser2 {
     if (lines.last.isEmpty) lines.removeLast();
 
     var location = Location(null, 'file', file.nicePath);
-    return SourceFileParser2._(context, file, lines, location);
+    return _SourceFileParser._(context, file, lines, location);
   }
 
-  SourceFileParser2._(this._context, this._file, this._lines, this._location);
+  _SourceFileParser._(this._context, this._file, this._lines, this._location);
 
   SourceFile2 parse() {
-    print('parsing ${_file.nicePath}:');
-    //  line_num = 1
-    //  handled = False
-    //
-    //  def error(message):
-    //    print("Error: {} line {}: {}".format(relative, line_num, message),
-    //        file=sys.stderr)
-    //    source_code.errors[state.start.chapter].append(
-    //        "{} line {}: {}".format(relative, line_num, message))
-    //
-    // Split the source file into lines.
-    //    printed_file = False
-    //    line_num = 1
     for (var i = 0; i < _lines.length; i++) {
       var line = _lines[i].trimRight();
-      //      handled = False
-      //
-      //      # Report any lines that are too long.
-      //      trimmed = re.sub(r'// \[([-a-z0-9]+)\]', '', line)
-      //      if len(trimmed) > 72 and not '/*' in trimmed:
-      //        if not printed_file:
-      //          print("Long line in {}:".format(file.path))
-      //          printed_file = True
-      //        print("{0:4} ({1:2} chars): {2}".format(line_num, len(trimmed), trimmed))
-      //
-
       _updateLocationBefore(line, i);
 
       if (!_updateState(line)) {
@@ -158,25 +131,7 @@ class SourceFileParser2 {
       }
 
       _updateLocationAfter(line);
-      //
-      //      line_num += 1
     }
-
-    //    # ".parent.parent" because there is always the top "null" state.
-    //    if state.parent != None and state.parent.parent != None:
-    //      print("{}: Ended with more than one state on the stack.".format(relative),
-    //          file=sys.stderr)
-    //      s = state
-    //      while s.parent != None:
-    //        print("  {}".format(s.start), file=sys.stderr)
-    //        s = s.parent
-    //      sys.exit(1)
-    //
-
-    // TODO: Validate that we don't define two snippets with the same chapter
-    // and number. A snippet may end up in disjoint lines in the final output
-    // because a later snippet is inserted in it, but it shouldn't be explicitly
-    // authored that way.
     return _file;
   }
 
@@ -278,7 +233,7 @@ class SourceFileParser2 {
     }
 
     if (_blockSnippetPattern.match1(line) case var endName?) {
-      _push(endChapter: _currentState.start.chapterTitle, endName: endName);
+      _push(endChapter: _currentState.start.chapter.title, endName: endName);
       _locationBeforeBlock = _location;
       return true;
     }
@@ -290,49 +245,21 @@ class SourceFileParser2 {
     }
 
     if (_beginSnippetPattern.match1(line) case var name?) {
-      //        var tag = source_code.find_snippet_tag(state.start.chapter, name);
-      //        if tag < state.start:
-      //          error("Can't push earlier snippet {} from {}.".format(name, state.start.name))
-      //        elif tag == state.start:
-      //          error("Can't push to same snippet {}.".format(name))
       _push(startName: name);
       return true;
     }
 
     if (_endSnippetPattern.firstMatch(line) != null) {
-      //      var name = match[1];
-      //        if name != state.start.name:
-      //          error("Expecting to pop {} but got {}.".format(state.start.name, name))
-      //        if state.parent.start.chapter == None:
-      //          error('Cannot pop last state {}.'.format(state.start))
       _pop();
       return true;
     }
 
     if (_beginChapterPattern.match2(line) case (var chapterName, var name)) {
-      //        if state.start != None:
-      //          old_chapter = book.chapter_number(state.start.chapter)
-      //          new_chapter = book.chapter_number(chapter)
-      //
-      //          if chapter == state.start.chapter and name == state.start.name:
-      //            error('Pushing same snippet "{} {}"'.format(chapter, name))
-      //          if chapter == state.start.chapter:
-      //            error('Pushing same chapter, just use "//>> {}"'.format(name))
-      //          if new_chapter < old_chapter:
-      //            error('Can\'t push earlier chapter "{}" from "{}".'.format(
-      //                chapter, state.start.chapter))
       _push(startChapter: chapterName, startName: name);
       return true;
     }
 
     if (_endChapterPattern.firstMatch(line) != null) {
-      //      var chapter = match[1];
-      //      var name = match[2];
-      //        if chapter != state.start.chapter or name != state.start.name:
-      //          error('Expecting to pop "{} {}" but got "{} {}".'.format(
-      //              state.start.chapter, state.start.name, chapter, name))
-      //        if state.start.chapter == None:
-      //          error('Cannot pop last state "{}".'.format(state.start))
       _pop();
       return true;
     }
@@ -348,18 +275,18 @@ class SourceFileParser2 {
     String? endChapter,
     String? endName,
   }) {
-    startChapter ??= _currentState.start.chapterTitle;
+    startChapter ??= _currentState.start.chapter.title;
 
-    SnippetTag start;
+    CodeTag2 start;
     if (startName != null) {
-      start = _makeSnippetTag(startChapter, startName);
+      start = _findCodeTag(startChapter, startName);
     } else {
       start = _currentState.start;
     }
 
-    SnippetTag? end;
+    CodeTag2? end;
     if (endChapter != null) {
-      end = _makeSnippetTag(endChapter, endName!);
+      end = _findCodeTag(endChapter, endName!);
     }
 
     _states.add(_ParseState(start, end));
@@ -367,10 +294,6 @@ class SourceFileParser2 {
 
   void _pop() {
     _states.removeLast();
-  }
-
-  SnippetTag _makeSnippetTag(String chapter, String name) {
-    return SnippetTag(chapter, name, _findCodeTag(chapter, name));
   }
 
   CodeTag2 _findCodeTag(String chapter, String name) {
@@ -381,8 +304,8 @@ class SourceFileParser2 {
 }
 
 class _ParseState {
-  final SnippetTag start;
-  final SnippetTag? end;
+  final CodeTag2 start;
+  final CodeTag2? end;
 
   new(this.start, this.end);
 

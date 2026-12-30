@@ -31,8 +31,6 @@ final _asideWithCommentPattern = RegExp(r' +// (.+) \[([-a-z0-9]+)\]');
 class HtmlBuilder extends Builder<Page2> {
   @override
   Future<void> build(BuildContext context, Key key, Page2 page) async {
-    print('build html for $key');
-
     // var proseCount = 0;
     // var codeLineCount = 0;
     // for (var line in page.lines) {
@@ -118,5 +116,7 @@ class HtmlBuilder extends Builder<Page2> {
       key.relativeTo('page'),
     ).changeExtension('html');
     context.output(htmlKey, output);
+
+    print('Generated HTML for "${page.bookPage.title}"');
   }
 }

@@ -141,5 +141,7 @@ replace 1 line</div>
       key.relativeTo('page'),
     ).changeExtension('html');
     context.output(htmlKey, output);
+
+    print('Generated EPUB HTML for "${page.bookPage.title}"');
   }
 }

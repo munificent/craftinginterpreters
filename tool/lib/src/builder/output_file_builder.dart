@@ -5,8 +5,6 @@ import 'package:path/path.dart' as p;
 import 'package:percolator/percolator.dart';
 import 'package:pool/pool.dart';
 
-import '../util/term.dart' as term;
-
 /// Writes assets to disk.
 class OutputFileBuilder extends Builder<Object> {
   final String _outputDirectory;
@@ -26,7 +24,6 @@ class OutputFileBuilder extends Builder<Object> {
       var path = p.fromUri(key.toString());
       await Directory(p.dirname(path)).create(recursive: true);
 
-      var success = true;
       switch (asset) {
         case BinaryAsset asset:
           await File(path).writeAsBytes(await asset.readBytes());
@@ -35,14 +32,10 @@ class OutputFileBuilder extends Builder<Object> {
         case String string:
           await File(path).writeAsString(string);
         default:
-          success = false;
+          throw ArgumentError("Don't know how to write $asset.");
       }
 
-      if (success) {
-        print("${term.green('Write')} $path");
-      } else {
-        print("Don't know how to write '$path' (${asset.runtimeType}).");
-      }
+      print('Wrote "$path"');
     });
   }
 }

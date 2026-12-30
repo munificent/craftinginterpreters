@@ -1,27 +1,28 @@
 import '../util/ordering.dart' show Ordering;
+import 'book2.dart';
 
 class CodeTag2 with Ordering<CodeTag2> implements Comparable<CodeTag2> {
-  final String name;
+  /// The chapter where this tag appears.
+  final BookPage chapter;
 
-  /// The zero-based index of the page containing this code in the order the
-  /// page appears in the book.
-  final int _pageIndex;
+  /// The name of this code snippet.
+  final String name;
 
   /// The zero-based index of the tag in the order that it appears on the page.
   final int _index;
 
   /// Number of preceding lines of context to show.
-  final int beforeCount;
+  final int contextBefore;
 
   /// Number of trailing lines of context to show.
-  final int afterCount;
+  final int contextAfter;
 
   /// Whether to show location information.
   final bool showLocation;
 
   factory CodeTag2(
+    BookPage chapter,
     String name,
-    int pageIndex,
     int index,
     int beforeCount,
     int afterCount,
@@ -33,8 +34,8 @@ class CodeTag2 with Ordering<CodeTag2> implements Comparable<CodeTag2> {
     if (name == 'not-yet') index = 9999;
 
     return CodeTag2._(
+      chapter,
       name,
-      pageIndex,
       index,
       beforeCount,
       afterCount,
@@ -43,29 +44,26 @@ class CodeTag2 with Ordering<CodeTag2> implements Comparable<CodeTag2> {
   }
 
   CodeTag2._(
+    this.chapter,
     this.name,
-    this._pageIndex,
     this._index,
-    this.beforeCount,
-    this.afterCount,
+    this.contextBefore,
+    this.contextAfter,
     this.showLocation,
   );
 
   /// Gets the name of the directory used for this tag when the code is split
   /// at this tag's snippet.
-  String get directory {
-    var index = _index.toString().padLeft(2, '0');
-    return '$index-$name';
-  }
+  String get directory => '${_index.toString().padLeft(2, '0')}-$name';
 
   @override
   int compareTo(CodeTag2 other) {
-    var pageComparison = _pageIndex.compareTo(other._pageIndex);
-    if (pageComparison != 0) return pageComparison;
+    var pageOrder = chapter.orderIndex.compareTo(other.chapter.orderIndex);
+    if (pageOrder != 0) return pageOrder;
 
     return _index.compareTo(other._index);
   }
 
   @override
-  String toString() => 'Tag($_pageIndex.$_index: $name)';
+  String toString() => 'Tag(${chapter.fileName} / $name)';
 }

@@ -37,5 +37,7 @@ class XmlBuilder extends Builder<Page2> {
       key.relativeTo('page'),
     ).changeExtension('xml');
     context.output(xmlKey, xml);
+
+    print('Generated XML for "${page.bookPage.title}"');
   }
 }

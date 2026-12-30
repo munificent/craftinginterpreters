@@ -22,7 +22,8 @@ class Page2 {
   /// The name of the design note in this page, or `null` if there is none.
   final String? designNote;
 
-  Iterable<CodeTag2> get allCodeTags => _codeTags.values;
+  Iterable<CodeTag2> get allCodeTags =>
+      _codeTags.values.where((tag) => tag.name != _omit && tag.name != _notYet);
 
   final Map<String, CodeTag2> _codeTags;
 
@@ -36,8 +37,8 @@ class Page2 {
     var headings = <String, Heading>{};
     var codeTagsByName = {
       // Add fake tags for the placeholders.
-      _omit: CodeTag2(_omit, bookPage.orderIndex, 9998, 0, 0, false),
-      _notYet: CodeTag2(_notYet, bookPage.orderIndex, 9999, 0, 0, false),
+      _omit: CodeTag2(bookPage, _omit, 9998, 0, 0, false),
+      _notYet: CodeTag2(bookPage, _notYet, 9999, 0, 0, false),
     };
 
     String? designNote;
@@ -146,14 +147,7 @@ class Page2 {
       }
     }
 
-    return CodeTag2(
-      name,
-      page.orderIndex,
-      index,
-      beforeCount,
-      afterCount,
-      showLocation,
-    );
+    return CodeTag2(page, name, index, beforeCount, afterCount, showLocation);
   }
 }
 

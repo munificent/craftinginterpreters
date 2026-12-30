@@ -35,6 +35,8 @@ class SassBuilder extends Builder<StringAsset> {
       key.relativeTo('asset/sass'),
     ).changeExtension('css');
     context.output(cssKey, result.css);
+
+    print('Generated CSS for "$key"');
   }
 }
 
