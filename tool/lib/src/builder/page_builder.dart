@@ -19,8 +19,12 @@ class PageBuilder extends Builder<StringAsset> {
     var markdownContent = await markdownFile.readString();
     var lines = markdownContent.split('\n');
     var page = PageContent.parse(key.basenameWithoutExtension, lines);
+
     var pageKey = Key.join('page', key.basenameWithoutExtension);
     context.output(pageKey, page);
+
+    var codeTagsKey = Key.join('tags', key.basenameWithoutExtension);
+    context.output(codeTagsKey, page.codeTags);
     print('Parsed page "${page.info.fileName}.md"');
   }
 }

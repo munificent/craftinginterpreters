@@ -135,7 +135,7 @@ class CodeTagBlockSyntax extends BlockSyntax {
     var name = pattern.match1(parser.current.content)!;
     parser.advance();
 
-    var codeTag = _page.findCodeTag(name);
+    var codeTag = _page.codeTags.find(name);
     var snippet = _snippets[codeTag]!;
     var snippetText = _format.isPrint
         ? _buildSnippetXml(codeTag, snippet)

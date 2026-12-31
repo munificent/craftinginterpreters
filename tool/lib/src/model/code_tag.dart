@@ -57,6 +57,26 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
   String get directory => '${_index.toString().padLeft(2, '0')}-$name';
 
   @override
+  bool operator ==(Object other) =>
+      other is CodeTag &&
+      chapter == other.chapter &&
+      name == other.name &&
+      _index == other._index &&
+      contextBefore == other.contextBefore &&
+      contextAfter == other.contextAfter &&
+      showLocation == other.showLocation;
+
+  @override
+  int get hashCode => Object.hash(
+    chapter,
+    name,
+    _index,
+    contextBefore,
+    contextAfter,
+    showLocation,
+  );
+
+  @override
   int compareTo(CodeTag other) {
     var pageOrder = chapter.compareTo(other.chapter);
     if (pageOrder != 0) return pageOrder;

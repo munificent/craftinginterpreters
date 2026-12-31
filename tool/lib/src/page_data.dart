@@ -123,6 +123,9 @@ class PageData implements TemplateData {
   }
 
   String? _designNote(ChapterPage chapter) {
+    // TODO: Pulling the design quote name out of PageContent into a separate
+    // asset would avoid rebuilding the TOC page every time any page changes,
+    // since all it cares about is the names of the design notes.
     var page = _context.input<PageContent>(Key.join('page', chapter.fileName));
     return page.designNote?.replaceAll("'", '&rsquo;');
   }

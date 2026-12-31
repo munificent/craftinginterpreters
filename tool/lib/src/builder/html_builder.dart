@@ -59,7 +59,7 @@ class HtmlBuilder extends Builder<PageContent> {
 
     // Look up all the snippets.
     var snippets = <CodeTag, Snippet>{
-      for (var codeTag in page.allCodeTags)
+      for (var codeTag in page.codeTags.all)
         codeTag: context.input<Snippet>(
           Key.join('snippet', page.info.fileName, codeTag.name),
         ),

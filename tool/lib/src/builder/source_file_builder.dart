@@ -297,9 +297,9 @@ class _SourceFileParser {
   }
 
   CodeTag _findCodeTag(String chapter, String name) {
-    var pageKey = Key.join('page', toFileName(chapter));
-    var snippetPageFile = _context.input<PageContent>(pageKey);
-    return snippetPageFile.findCodeTag(name);
+    var codeTagsKey = Key.join('tags', toFileName(chapter));
+    var codeTags = _context.input<CodeTagSequence>(codeTagsKey);
+    return codeTags.find(name);
   }
 }
 

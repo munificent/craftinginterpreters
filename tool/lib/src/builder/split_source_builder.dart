@@ -42,7 +42,7 @@ class SplitSourceBuilder extends Builder<SourceFile> {
         );
 
         for (var snippetName in snippetNames) {
-          var tag = page.findCodeTag(snippetName);
+          var tag = page.codeTags.find(snippetName);
           _splitAt(context, sourceFile, tag, isSnippet: true);
           print('Split "${sourceFile.path}" at $tag');
         }
@@ -56,7 +56,7 @@ class SplitSourceBuilder extends Builder<SourceFile> {
           Key.join('page', bookPage.fileName),
         );
 
-        _splitAt(context, sourceFile, page.lastTag, isSnippet: false);
+        _splitAt(context, sourceFile, page.codeTags.last, isSnippet: false);
       }
 
       print('Split "${sourceFile.path}" into chapters');

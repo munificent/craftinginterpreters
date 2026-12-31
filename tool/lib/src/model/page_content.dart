@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../util/extensions.dart';
 import '../util/text.dart';
 import 'book.dart';
@@ -25,13 +27,15 @@ class PageContent {
   /// The name of the design note in this page, or `null` if there is none.
   final String? designNote;
 
-  Iterable<CodeTag> get allCodeTags =>
-      _codeTags.values.where((tag) => tag.name != _omit && tag.name != _notYet);
+  final CodeTagSequence codeTags;
 
-  final Map<String, CodeTag> _codeTags;
+  // Iterable<CodeTag> get allCodeTags =>
+  //     _codeTags.values.where((tag) => tag.name != _omit && tag.name != _notYet);
 
-  /// The code tag that follows all other tags in the page.
-  CodeTag get lastTag => _codeTags[_notYet]!;
+  // final Map<String, CodeTag> _codeTags;
+
+  // /// The code tag that follows all other tags in the page.
+  // CodeTag get lastTag => _codeTags[_notYet]!;
 
   /// Parses the contents of the Markdown file for [page] to extract its metadata,
   /// code tags, section headings, etc.
@@ -98,7 +102,7 @@ class PageContent {
       headings,
       hasChallenges,
       designNote,
-      codeTagsByName,
+      CodeTagSequence(codeTagsByName),
     );
   }
 
@@ -108,15 +112,8 @@ class PageContent {
     this.headings,
     this.hasChallenges,
     this.designNote,
-    this._codeTags,
+    this.codeTags,
   );
-
-  CodeTag findCodeTag(String name) {
-    var codeTag = _codeTags[name];
-    if (codeTag != null) return codeTag;
-
-    throw ArgumentError('No tag named "$name" in page "${info.title}".');
-  }
 
   static CodeTag _parseCodeTag(
     PageInfo page,
@@ -181,4 +178,32 @@ class Heading {
     if (isDesignNote) return 'design-note';
     return toFileName(name);
   }
+}
+
+class CodeTagSequence {
+  final Map<String, CodeTag> _tags;
+
+  new(this._tags);
+
+  Iterable<CodeTag> get all => _tags.values.where(
+    (tag) => tag.name != PageContent._omit && tag.name != PageContent._notYet,
+  );
+
+  /// The code tag that follows all other tags in the page.
+  CodeTag get last => _tags[PageContent._notYet]!;
+
+  CodeTag find(String name) {
+    var codeTag = _tags[name];
+    if (codeTag != null) return codeTag;
+
+    throw ArgumentError('No tag named "$name".');
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is CodeTagSequence &&
+      const MapEquality().equals(_tags, other._tags);
+
+  @override
+  int get hashCode => _tags.hashCode;
 }
