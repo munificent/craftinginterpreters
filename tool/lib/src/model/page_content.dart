@@ -54,7 +54,7 @@ class PageContent {
       var line = lines[i];
 
       if (_codePattern.firstMatch(line) case var match?) {
-        var codeTag = _parseCodeTAg(
+        var codeTag = _parseCodeTag(
           bookPage,
           codeTagsByName.length,
           match[1]!,
@@ -115,11 +115,10 @@ class PageContent {
     var codeTag = _codeTags[name];
     if (codeTag != null) return codeTag;
 
-    print(_codeTags.pairs.join('\n'));
     throw ArgumentError('No tag named "$name" in page "${info.title}".');
   }
 
-  static CodeTag _parseCodeTAg(
+  static CodeTag _parseCodeTag(
     PageInfo page,
     int index,
     String name,

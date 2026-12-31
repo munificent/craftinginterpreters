@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:betwixt/betwixt.dart';
 import 'package:percolator/percolator.dart';
 
-import '../book_data.dart';
 import '../markdown/markdown.dart';
 import '../medium.dart';
 import '../model/code_tag.dart';
 import '../model/page_content.dart';
 import '../model/snippet.dart';
+import '../page_data.dart';
 
 final _asidePattern = RegExp(
   r'<aside name="[a-z0-9-]+"( class="[a-z0-9-]+")?>',
@@ -45,8 +45,6 @@ class EpubHtmlBuilder extends Builder<PageContent> {
 
   @override
   Future<void> build(BuildContext context, Key key, PageContent page) async {
-    print('build ebook html for $key');
-
     // Look up all the snippets.
     var snippets = <CodeTag, Snippet>{
       for (var codeTag in page.allCodeTags)
@@ -131,7 +129,7 @@ replace 1 line</div>
     var template = context.input<Template>(
       Key('template/${page.info.template}.html'),
     );
-    var data = buildTemplateData(context, page, body, _media);
+    var data = PageData(context, page, body, _media);
     var output = await template.render(data);
 
     // Write the output.

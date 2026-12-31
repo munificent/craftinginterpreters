@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:betwixt/betwixt.dart';
 import 'package:percolator/percolator.dart';
 
-import '../book_data.dart';
 import '../markdown/markdown.dart';
 import '../medium.dart';
 import '../model/code_tag.dart';
 import '../model/page_content.dart';
 import '../model/snippet.dart';
+import '../page_data.dart';
 
 /// Aside comment marker in highlighted code.
 final _asideHighlightedCommentPattern = RegExp(
@@ -69,7 +69,7 @@ class HtmlBuilder extends Builder<PageContent> {
     var template = context.input<Template>(
       Key('template/${page.info.template}.html'),
     );
-    var data = buildTemplateData(context, page, body, Medium.web);
+    var data = PageData(context, page, body, Medium.web);
     var output = await template.render(data);
 
     // Turn aside markers in code into spans. In the empty span case, insert a
