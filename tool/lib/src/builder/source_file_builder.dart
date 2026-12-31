@@ -2,7 +2,7 @@ import 'package:percolator/percolator.dart';
 
 import '../model/code_tag.dart';
 import '../model/location.dart';
-import '../model/page.dart';
+import '../model/page_content.dart';
 import '../model/snippet.dart';
 import '../model/source_file.dart';
 import '../util/extensions.dart';
@@ -298,7 +298,7 @@ class _SourceFileParser {
 
   CodeTag _findCodeTag(String chapter, String name) {
     var pageKey = Key.join('page', toFileName(chapter));
-    var snippetPageFile = _context.input<Page>(pageKey);
+    var snippetPageFile = _context.input<PageContent>(pageKey);
     return snippetPageFile.findCodeTag(name);
   }
 }

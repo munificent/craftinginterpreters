@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:chromatophore/chromatophore.dart';
 import 'package:chromatophore/rules.dart';
 
-import 'model/medium.dart';
+import 'medium.dart';
 import 'util/term.dart' as term;
 
 /// Takes a string of source code and returns a block of HTML or XML with spans

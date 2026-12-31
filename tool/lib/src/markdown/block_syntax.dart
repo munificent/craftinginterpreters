@@ -1,7 +1,7 @@
 import 'package:markdown/markdown.dart';
 
-import '../model/medium.dart';
-import '../model/page.dart';
+import '../medium.dart';
+import '../model/page_content.dart';
 
 /// Parses atx-style headings like `## Heading` and gives them the book's
 /// special handling:
@@ -12,7 +12,7 @@ class BookHeadingSyntax extends BlockSyntax {
   /// Leading `#` define atx-style headings.
   static final _headingPattern = RegExp(r'^(#{1,6}) (.*)$');
 
-  final Page _page;
+  final PageContent _page;
   final Medium _format;
 
   @override
@@ -32,7 +32,7 @@ class BookHeadingSyntax extends BlockSyntax {
     var number = '';
     var dot = _format.isEBook ? '.' : '&#8202;.&#8202;';
     if (!heading.isSpecial) {
-      number = '${_page.bookPage.number}$dot${heading.headingIndex}';
+      number = '${_page.info.number}$dot${heading.headingIndex}';
       if (heading.subheadingIndex != null) {
         number += '$dot${heading.subheadingIndex}';
       }

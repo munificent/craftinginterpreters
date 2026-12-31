@@ -4,8 +4,8 @@ import 'package:betwixt/betwixt.dart';
 import 'package:path/path.dart' as p;
 import 'package:sass/sass.dart' as sass;
 import 'package:tool/src/build_graph.dart';
+import 'package:tool/src/medium.dart';
 import 'package:tool/src/model/book.dart';
-import 'package:tool/src/model/medium.dart';
 import 'package:tool/src/util/term.dart' as term;
 import 'package:tool/src/util/text.dart';
 
@@ -106,7 +106,7 @@ class EBookBuilder {
     await _render('content.opf', {
       'pages': [
         {'file': 'copyright'},
-        for (var page in Book.pages)
+        for (var page in BookInfo.pages)
           if (page.fileName != 'index') {'file': page.fileName},
       ],
       'images': images,
@@ -126,10 +126,10 @@ class EBookBuilder {
       };
     }
 
-    Map<String, Object?> makePage(BookPage page) {
+    Map<String, Object?> makePage(PageInfo page) {
       var map = makeEntry(page.title);
 
-      if (page is PartPage) {
+      if (page is PartInfo) {
         map['chapters'] = [
           for (var chapter in page.chapters) makePage(chapter),
         ];
@@ -140,9 +140,9 @@ class EBookBuilder {
 
     var toc = <Map<String, Object?>>[
       if (!_isKindle) makeEntry('Cover'),
-      for (var page in Book.frontmatter)
+      for (var page in BookInfo.frontmatter)
         if (page.fileName != 'index') makePage(page),
-      for (var part in Book.parts) makePage(part),
+      for (var part in BookInfo.parts) makePage(part),
     ];
     await _render('toc.ncx', {'pages': toc});
   }

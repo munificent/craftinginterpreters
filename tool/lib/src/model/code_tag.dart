@@ -3,7 +3,7 @@ import 'book.dart';
 
 class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
   /// The chapter where this tag appears.
-  final BookPage chapter;
+  final PageInfo chapter;
 
   /// The name of this code snippet.
   final String name;
@@ -21,7 +21,7 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
   final bool showLocation;
 
   factory CodeTag(
-    BookPage chapter,
+    PageInfo chapter,
     String name,
     int index,
     int beforeCount,
@@ -58,7 +58,7 @@ class CodeTag with Ordering<CodeTag> implements Comparable<CodeTag> {
 
   @override
   int compareTo(CodeTag other) {
-    var pageOrder = chapter.orderIndex.compareTo(other.chapter.orderIndex);
+    var pageOrder = chapter.compareTo(other.chapter);
     if (pageOrder != 0) return pageOrder;
 
     return _index.compareTo(other._index);

@@ -5,7 +5,7 @@ import 'package:tool/src/util/text.dart';
 
 import '../model/book.dart';
 import '../model/code_tag.dart';
-import '../model/page.dart';
+import '../model/page_content.dart';
 import '../model/source_file.dart';
 import '../util/extensions.dart';
 
@@ -37,7 +37,7 @@ class SplitSourceBuilder extends Builder<SourceFile> {
   ) async {
     if (_chapterTags case var chapterTags?) {
       for (var (chapterTitle, snippetNames) in chapterTags.pairs) {
-        var page = context.input<Page>(
+        var page = context.input<PageContent>(
           Key.join('page', toFileName(chapterTitle)),
         );
 
@@ -49,10 +49,12 @@ class SplitSourceBuilder extends Builder<SourceFile> {
       }
     } else {
       // No specific tag, so split at the end of every chapter.
-      for (var bookPage in Book.pages) {
+      for (var bookPage in BookInfo.pages) {
         if (bookPage.language == null) continue;
 
-        var page = context.input<Page>(Key.join('page', bookPage.fileName));
+        var page = context.input<PageContent>(
+          Key.join('page', bookPage.fileName),
+        );
 
         _splitAt(context, sourceFile, page.lastTag, isSnippet: false);
       }

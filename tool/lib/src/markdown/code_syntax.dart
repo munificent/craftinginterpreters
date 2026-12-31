@@ -1,9 +1,9 @@
 import 'package:markdown/markdown.dart';
 
 import '../highlighter.dart';
+import '../medium.dart';
 import '../model/code_tag.dart';
-import '../model/medium.dart';
-import '../model/page.dart';
+import '../model/page_content.dart';
 import '../model/snippet.dart';
 import '../util/extensions.dart';
 import '../util/text.dart';
@@ -117,7 +117,7 @@ class HighlightedCodeBlockSyntax extends BlockSyntax {
 class CodeTagBlockSyntax extends BlockSyntax {
   static final _startPattern = RegExp(r'\^code ([a-z0-9-]+)');
 
-  final Page _page;
+  final PageContent _page;
   final Medium _format;
   final Map<CodeTag, Snippet> _snippets;
 

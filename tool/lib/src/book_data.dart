@@ -1,31 +1,23 @@
 import 'package:percolator/percolator.dart';
 
+import 'medium.dart';
 import 'model/book.dart';
-import 'model/medium.dart';
-import 'model/page.dart';
+import 'model/page_content.dart';
 import 'util/text.dart';
 
 Map<String, dynamic> buildTemplateData(
   BuildContext context,
-  Page page,
+  PageContent page,
   String body,
   Medium medium,
 ) {
-  // TODO: Move this logic into BookPage?
-  var up = 'Table of Contents';
-  if (page.bookPage case ChapterPage(:var part)) {
-    up = part.title;
-  } else if (page.bookPage.title == 'Table of Contents') {
-    up = 'Crafting Interpreters';
-  }
-
   Map<String, dynamic>? prev;
-  if (Book.adjacentPage(page.bookPage, -1) case var previousPage?) {
+  if (BookInfo.adjacentPage(page.info, -1) case var previousPage?) {
     prev = {'file': previousPage.fileName, 'title': previousPage.title};
   }
 
   Map<String, dynamic>? next;
-  if (Book.adjacentPage(page.bookPage, 1) case var nextPage?) {
+  if (BookInfo.adjacentPage(page.info, 1) case var nextPage?) {
     next = {
       'file': nextPage.fileName,
       'title': nextPage.title,
@@ -33,26 +25,21 @@ Map<String, dynamic> buildTemplateData(
     };
   }
 
-  var chapters = <Map<String, dynamic>>[
-    if (page.bookPage case PartPage partPage)
-      ..._makeChapterList(context, partPage),
-  ];
-
   // TODO: Now that we're using Betwixt, we can probably simplify a lot of
   // this and maybe also make some of it lazy.
   var data = <String, dynamic>{
-    'is_chapter': page.bookPage is ChapterPage,
-    'is_part': page.bookPage is PartPage,
-    'is_frontmatter': page.bookPage is MatterPage,
+    'is_chapter': page.info is ChapterPage,
+    'is_part': page.info is PartInfo,
+    'is_frontmatter': page.info is MatterInfo,
     if (medium.isEBook) ...<String, dynamic>{
       'is_epub': medium == .ePub,
       'is_kindle': medium == .kindle,
     },
-    'title': page.bookPage.title,
-    'part': page.bookPage is ChapterPage
-        // TODO: Ugly.
-        ? (page.bookPage as ChapterPage).part.title
-        : null,
+    'title': page.info.title,
+    'part': switch (page.info) {
+      ChapterPage(:var part) => part.title,
+      _ => null,
+    },
     'body': body,
     'sections': [
       for (var heading in page.headings.values)
@@ -63,21 +50,24 @@ Map<String, dynamic> buildTemplateData(
             'index': heading.headingIndex,
           },
     ],
-    'chapters': chapters,
+    'chapters': switch (page.info) {
+      PartInfo part => _makeChapterList(context, part),
+      _ => const [],
+    },
     'design_note': page.designNote,
     'has_challenges': page.hasChallenges,
-    'number': page.bookPage.number,
+    'number': page.info.number,
     'prev': prev,
     'next': next,
-    'up': up,
-    'up_file': toFileName(up),
+    'up': page.info.parentTitle,
+    'up_file': toFileName(page.info.parentTitle),
     // TODO: Only need this for contents page.
     // TODO: Eagerly providing this as template data to every page defeats
     // the entire purpose of using Betwixt and Percolator. This makes every
     // page depend on every other page even though only the TOC page actually
     // uses this. This giant map should become a class that lazily looks stuff
     // up.
-    for (var i = 0; i < Book.parts.length; i++)
+    for (var i = 0; i < BookInfo.parts.length; i++)
       'part_${i + 1}': _makePartData(context, i),
   };
 
@@ -85,7 +75,7 @@ Map<String, dynamic> buildTemplateData(
 }
 
 Map<String, dynamic> _makePartData(BuildContext context, int partIndex) {
-  var partPage = Book.parts[partIndex];
+  var partPage = BookInfo.parts[partIndex];
 
   return {
     'title': partPage.title,
@@ -97,7 +87,7 @@ Map<String, dynamic> _makePartData(BuildContext context, int partIndex) {
 
 List<Map<String, dynamic>> _makeChapterList(
   BuildContext context,
-  PartPage part,
+  PartInfo part,
 ) {
   return [
     for (var chapter in part.chapters)
@@ -111,6 +101,6 @@ List<Map<String, dynamic>> _makeChapterList(
 }
 
 String? _designNote(BuildContext context, ChapterPage chapter) {
-  var page = context.input<Page>(Key.join('page', chapter.fileName));
+  var page = context.input<PageContent>(Key.join('page', chapter.fileName));
   return page.designNote?.replaceAll("'", '&rsquo;');
 }

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:percolator/percolator.dart';
 
-import '../model/page.dart';
+import '../model/page_content.dart';
 
-/// Generates [Page] assets for each Markdown file.
+/// Generates [PageContent] assets for each Markdown file.
 class PageBuilder extends Builder<StringAsset> {
   @override
   bool matches(Key key, StringAsset asset) =>
@@ -18,9 +18,9 @@ class PageBuilder extends Builder<StringAsset> {
   ) async {
     var markdownContent = await markdownFile.readString();
     var lines = markdownContent.split('\n');
-    var page = Page.parse(key.basenameWithoutExtension, lines);
+    var page = PageContent.parse(key.basenameWithoutExtension, lines);
     var pageKey = Key.join('page', key.basenameWithoutExtension);
     context.output(pageKey, page);
-    print('Parsed page "${page.bookPage.fileName}.md"');
+    print('Parsed page "${page.info.fileName}.md"');
   }
 }

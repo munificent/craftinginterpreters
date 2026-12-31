@@ -3,28 +3,28 @@ import 'dart:async';
 import 'package:percolator/percolator.dart';
 
 import '../markdown/markdown.dart';
+import '../medium.dart';
 import '../model/book.dart';
 import '../model/code_tag.dart';
-import '../model/medium.dart';
-import '../model/page.dart';
+import '../model/page_content.dart';
 import '../model/snippet.dart';
 
 /// Generates XML pages from Markdown and source code.
-class XmlBuilder extends Builder<Page> {
+class XmlBuilder extends Builder<PageContent> {
   @override
-  bool matches(Key key, Page page) {
+  bool matches(Key key, PageContent page) {
     // Only generate XML files for chapters.
-    return page.bookPage is ChapterPage;
+    return page.info is ChapterPage;
   }
 
   @override
-  Future<void> build(BuildContext context, Key key, Page page) async {
+  Future<void> build(BuildContext context, Key key, PageContent page) async {
     // TODO: Some copy/paste between here and HtmlBuilder.
     // Look up all the snippets.
     var snippets = <CodeTag, Snippet>{
       for (var codeTag in page.allCodeTags)
         codeTag: context.input<Snippet>(
-          Key.join('snippet', page.bookPage.fileName, codeTag.name),
+          Key.join('snippet', page.info.fileName, codeTag.name),
         ),
     };
 
@@ -38,6 +38,6 @@ class XmlBuilder extends Builder<Page> {
     ).changeExtension('xml');
     context.output(xmlKey, xml);
 
-    print('Generated XML for "${page.bookPage.title}"');
+    print('Generated XML for "${page.info.title}"');
   }
 }

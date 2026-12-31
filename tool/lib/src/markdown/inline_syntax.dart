@@ -1,7 +1,7 @@
 import 'package:charcode/ascii.dart';
 import 'package:markdown/markdown.dart';
 
-import '../model/medium.dart';
+import '../medium.dart';
 
 class EllipseSyntax extends InlineSyntax {
   final Medium _format;

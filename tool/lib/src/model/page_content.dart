@@ -8,13 +8,16 @@ final _headingPattern = RegExp(r'^(#{1,3}) ');
 final _beforePattern = RegExp(r'(\d+) before');
 final _afterPattern = RegExp(r'(\d+) after');
 
-// TODO: Name.
-/// The data for a page parsed from the Markdown source.
-class Page {
+/// The data for a page (in the web sense) parsed from the Markdown file.
+///
+/// This is separate from [PageInfo] to distinguish between data which may need
+/// to be rebuilt because of file changes versus data that is fixed and won't
+/// change while the build is running.
+class PageContent {
   static const String _omit = 'omit';
   static const String _notYet = 'not-yet';
 
-  final BookPage bookPage;
+  final PageInfo info;
   final List<String> lines;
   final Map<String, Heading> headings;
   final bool hasChallenges;
@@ -33,7 +36,7 @@ class Page {
   /// Parses the contents of the Markdown file for [page] to extract its metadata,
   /// code tags, section headings, etc.
   factory parse(String fileName, List<String> lines) {
-    var bookPage = Book.findPage(fileName);
+    var bookPage = BookInfo.findPage(fileName);
     var headings = <String, Heading>{};
     var codeTagsByName = {
       // Add fake tags for the placeholders.
@@ -89,7 +92,7 @@ class Page {
       }
     }
 
-    return Page._(
+    return PageContent._(
       bookPage,
       lines,
       headings,
@@ -99,8 +102,8 @@ class Page {
     );
   }
 
-  Page._(
-    this.bookPage,
+  PageContent._(
+    this.info,
     this.lines,
     this.headings,
     this.hasChallenges,
@@ -113,11 +116,11 @@ class Page {
     if (codeTag != null) return codeTag;
 
     print(_codeTags.pairs.join('\n'));
-    throw ArgumentError('No tag named "$name" in page "${bookPage.title}".');
+    throw ArgumentError('No tag named "$name" in page "${info.title}".');
   }
 
   static CodeTag _parseCodeTAg(
-    BookPage page,
+    PageInfo page,
     int index,
     String name,
     String? options,

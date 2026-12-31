@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:tool/src/build_graph.dart';
-import 'package:tool/src/model/medium.dart';
+import 'package:tool/src/medium.dart';
 
 /// Generate the XML used to import into InDesign.
 

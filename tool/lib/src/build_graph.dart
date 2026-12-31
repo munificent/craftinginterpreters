@@ -16,7 +16,7 @@ import 'builder/source_file_builder.dart';
 import 'builder/split_source_builder.dart';
 import 'builder/template_builder.dart';
 import 'builder/xml_builder.dart';
-import 'model/medium.dart';
+import 'medium.dart';
 
 class BuildGraph {
   final Graph _graph;

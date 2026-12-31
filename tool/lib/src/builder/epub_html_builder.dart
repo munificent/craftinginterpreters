@@ -5,9 +5,9 @@ import 'package:percolator/percolator.dart';
 
 import '../book_data.dart';
 import '../markdown/markdown.dart';
+import '../medium.dart';
 import '../model/code_tag.dart';
-import '../model/medium.dart';
-import '../model/page.dart';
+import '../model/page_content.dart';
 import '../model/snippet.dart';
 
 final _asidePattern = RegExp(
@@ -32,26 +32,26 @@ final _asideCommentPattern = RegExp(r' +// \[[-a-z0-9]+\]');
 final _asideWithCommentPattern = RegExp(r' +// (.+) \[[-a-z0-9]+\]');
 
 /// Generates HTML pages from Markdown and source code for the eBook version.
-class EpubHtmlBuilder extends Builder<Page> {
+class EpubHtmlBuilder extends Builder<PageContent> {
   final Medium _media;
 
   new(this._media);
 
   @override
-  bool matches(Key key, Page _) {
+  bool matches(Key key, PageContent _) {
     // The eBook doesn't use the index page.
     return key.basename != 'index';
   }
 
   @override
-  Future<void> build(BuildContext context, Key key, Page page) async {
+  Future<void> build(BuildContext context, Key key, PageContent page) async {
     print('build ebook html for $key');
 
     // Look up all the snippets.
     var snippets = <CodeTag, Snippet>{
       for (var codeTag in page.allCodeTags)
         codeTag: context.input<Snippet>(
-          Key.join('snippet', page.bookPage.fileName, codeTag.name),
+          Key.join('snippet', page.info.fileName, codeTag.name),
         ),
     };
 
@@ -79,7 +79,7 @@ class EpubHtmlBuilder extends Builder<Page> {
     );
 
     // Hack. Fix the example snippet in the intro.
-    if (page.bookPage.fileName == 'introduction') {
+    if (page.info.fileName == 'introduction') {
       const introSnippet =
           '''<div class="codehilite"><pre class="insert-before">
       default:
@@ -129,7 +129,7 @@ replace 1 line</div>
 
     // Write the output.
     var template = context.input<Template>(
-      Key('template/${page.bookPage.template}.html'),
+      Key('template/${page.info.template}.html'),
     );
     var data = buildTemplateData(context, page, body, _media);
     var output = await template.render(data);
@@ -142,6 +142,6 @@ replace 1 line</div>
     ).changeExtension('html');
     context.output(htmlKey, output);
 
-    print('Generated EPUB HTML for "${page.bookPage.title}"');
+    print('Generated EPUB HTML for "${page.info.title}"');
   }
 }

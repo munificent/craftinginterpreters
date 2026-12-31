@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:tool/src/build_graph.dart';
-import 'package:tool/src/model/medium.dart';
+import 'package:tool/src/medium.dart';
 import 'package:tool/src/util/term.dart' as term;
 
 Future<void> main(List<String> arguments) async {
